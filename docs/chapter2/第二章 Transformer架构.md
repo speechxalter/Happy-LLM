@@ -6,48 +6,52 @@
 
 随着 NLP 从统计机器学习向深度学习迈进，作为 NLP 核心问题的文本表示方法也逐渐从统计学习向深度学习迈进。正如我们在第一章所介绍的，文本表示从最初的通过统计学习模型进行计算的向量空间模型、语言模型，通过 Word2Vec 的单层神经网络进入到通过神经网络学习文本表示的时代。但是，从 计算机视觉（Computer Vision，CV）为起源发展起来的神经网络，其核心架构有三种：
 
-- 前馈神经网络（Feedforward Neural Network，FNN），即数据从输入层单向流动到输出层，无循环结构，各层之间通过全连接或特定方式传递信息，其中多层感知机（Multi-Layer Perceptron，MLP）是最常见的形式，每一层的神经元都和上下两层的每一个神经元完全连接，如图2.1所示:
+- **前馈神经网络（**Feedforward Neural Network，FNN），即数据从输入层**单向流动**到输出层，**无循环结构**，各层之间通过全连接或特定方式传递信息，其中多层感知机（Multi-Layer Perceptron，MLP）是最常见的形式，每一层的神经元都和上下两层的每一个神经元完全连接，如图2.1所示:
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/1-0.png" alt="图片描述" width="90%"/>
   <p>图2.1 全连接神经网络</p>
 </div>
 
-- 卷积神经网络（Convolutional Neural Network，CNN），即训练参数量远小于全连接神经网络的卷积层来进行特征提取和学习，如图2.2所示:
+- **卷积神经网络**（Convolutional Neural Network，CNN），即**训练参数量远小于全连接神经网络的卷积层**来进行**特征提取和学习**，如图2.2所示:
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/1-1.png" alt="图片描述" width="90%"/>
   <p>图2.2 卷积神经网络</p>
 </div>
+> [!NOTE]
+>
+> **GPT那边有解释CNN网络，记得看一下**
 
-- 循环神经网络（Recurrent Neural Network，RNN），能够使用历史信息作为输入、包含环和自重复的网络，如图2.3所示:
+
+- 循环神经网络（Recurrent Neural Network，RNN），**能够使用历史信息作为输入、包含环和自重复的网络**，如图2.3所示:
 
 <div align="center">
   <img src="https://raw.githubusercontent.com/datawhalechina/happy-llm/main/docs/images/2-figures/1-2.png" alt="图片描述" width="90%"/>
   <p>图2.3 循环神经网络</p>
 </div>
 
-由于 NLP 任务所需要处理的文本往往是序列，因此专用于处理序列、时序数据的 RNN 往往能够在 NLP 任务上取得最优的效果。事实上，在注意力机制横空出世之前，RNN 以及 RNN 的衍生架构 LSTM 是 NLP 领域当之无愧的霸主。例如，我们在第一章讲到过的开创了预训练思想的文本表示模型 ELMo，就是使用的双向 LSTM 作为网络架构。
+由于 NLP 任务所需要处理的文本往往是序列，因此**专用于处理序列、时序数据的 RNN** 往往能够在 NLP 任务上**取得最优的效果**。事实上，在注意力机制横空出世之前，RNN 以及 RNN 的衍生架构 LSTM 是 NLP 领域当之无愧的霸主。例如，我们在第一章讲到过的开创了预训练思想的文本表示模型 **ELMo**，就是使用的**双向 LSTM 作为网络架构**。
 
-但 RNN 及 LSTM 虽然具有捕捉时序信息、适合序列生成的优点，却有两个难以弥补的缺陷：
+但 RNN 及 LSTM 虽然具有**捕捉时序信息、适合序列生成**的优点，却有**两个难以弥补的缺陷**：
 
-1. 序列依序计算的模式能够很好地模拟时序信息，但限制了计算机并行计算的能力。由于序列需要依次输入、依序计算，图形处理器（Graphics Processing Unit，GPU）并行计算的能力受到了极大限制，导致 RNN 为基础架构的模型虽然参数量不算特别大，但计算时间成本却很高；
+1. 序列依序计算的模式能够很好地模拟时序信息，但**限制了计算机并行计算的能力**。由于序列需要**依次输入、依序计算**，图形处理器（Graphics Processing Unit，GPU）并行计算的能力受到了极大限制，导致 RNN 为基础架构的模型虽然参数量不算特别大，但计算时间成本却很高；
 
-2. RNN 难以捕捉长序列的相关关系。在 RNN 架构中，距离越远的输入之间的关系就越难被捕捉，同时 RNN 需要将整个序列读入内存依次计算，也限制了序列的长度。虽然 LSTM 中通过门机制对此进行了一定优化，但对于较远距离相关关系的捕捉，RNN 依旧是不如人意的。
+2. **RNN 难以捕捉长序列的相关关系**。在 RNN 架构中，**距离越远的输入之间的关系就越难被捕捉**，同时 RNN 需要将**整个序列读入**内存依次计算，也限制了序列的长度。虽然 LSTM 中通过门机制对此进行了一定优化，但对于较远距离相关关系的捕捉，RNN 依旧是不如人意的。
 
-针对这样的问题，Vaswani 等学者参考了在 CV 领域被提出、被经常融入到 RNN 中使用的注意力机制（Attention）（注意，虽然注意力机制在 NLP 被发扬光大，但其确实是在 CV 领域被提出的），创新性地搭建了完全由注意力机制构成的神经网络——Transformer，也就是大语言模型（Large Language Model，LLM）的鼻祖及核心架构，从而让注意力机制一跃成为深度学习最核心的架构之一。
+针对这样的问题，Vaswani 等学者参考了在 CV 领域被提出、被经常融入到 RNN 中使用的注意力机制（Attention）（注意，虽然注意力机制在 NLP 被发扬光大，但其确实是在 CV 领域被提出的），创新性地搭建了**完全由注意力机制构成的神经网络——Transformer**，也就是大语言模型（Large Language Model，LLM）的鼻祖及核心架构，从而让注意力机制一跃成为深度学习最核心的架构之一。
 
 那么，究竟什么是注意力机制？
 
-注意力机制最先源于计算机视觉领域，其核心思想为当我们关注一张图片，我们往往无需看清楚全部内容而仅将注意力集中在重点部分即可。而在自然语言处理领域，我们往往也可以通过将重点注意力集中在一个或几个 token，从而取得更高效高质的计算效果。
+注意力机制最先源于计算机视觉领域，其核心思想为**当我们关注一张图片，我们往往无需看清楚全部内容而仅将注意力集中在重点部分即可**。而在自然语言处理领域，我们往往也可以通过**将重点注意力集中在一个或几个 token，从而取得更高效高质的计算效果**。
 
 注意力机制有三个核心变量：**Query**（查询值）、**Key**（键值）和 **Value**（真值）。我们可以通过一个案例来理解每一个变量所代表的含义。例如，当我们有一篇新闻报道，我们想要找到这个报道的时间，那么，我们的 Query 可以是类似于“时间”、“日期”一类的向量（为了便于理解，此处使用文本来表示，但其实际是稠密的向量），Key 和 Value 会是整个文本。通过对 Query 和 Key 进行运算我们可以得到一个权重，这个权重其实反映了从 Query 出发，对文本每一个 token 应该分布的注意力相对大小。通过把权重和 Value 进行运算，得到的最后结果就是从 Query 出发计算整个文本注意力得到的结果。
 
-​具体而言，注意力机制的特点是通过计算 **Query** 与**Key**的相关性为真值加权求和，从而拟合序列中每个词同其他词的相关关系。
+具体而言，注意力机制的特点是通过计算 **Query** 与**Key**的相关性为真值加权求和，从而拟合序列中每个词同其他词的相关关系。
 
 ### 2.1.2 深入理解注意力机制
 
-刚刚我们说到，注意力机制有三个核心变量：查询值 Query，键值 Key 和 真值 Value。接下来我们以字典为例，逐步分析注意力机制的计算公式是如何得到的，从而帮助读者深入理解注意力机制。首先，我们有这样一个字典：
+刚刚我们说到，注意力机制有三个核心变量：**查询值 Query**，**键值 Key** 和 **真值 Value**。接下来我们以字典为例，逐步分析注意力机制的计算公式是如何得到的，从而帮助读者深入理解注意力机制。首先，我们有这样一个字典：
 
 ```json
 {
@@ -59,9 +63,9 @@
 
 此时，字典的键就是注意力机制中的键值 Key，而字典的值就是真值 Value。字典支持我们进行精确的字符串匹配，例如，如果我们想要查找的值也就是查询值 Query 为“apple”，那么我们可以直接通过将 Query 与 Key 做匹配来得到对应的 Value。
 
-但是，如果我们想要匹配的 Query 是一个包含多个 Key 的概念呢？例如，我们想要查找“fruit”，此时，我们应该将 apple 和 banana 都匹配到，但不能匹配到 chair。因此，我们往往会选择将 Key 对应的 Value 进行组合得到最终的 Value。
+但是，如果我们想要匹配的 Query 是一个包含多个 Key 的概念呢？例如，我们想要查找“fruit”，此时，我们应该**将 apple 和 banana 都匹配到，但不能匹配到 chair**。因此，我们往往会选择将 Key 对应的 Value 进行组合得到最终的 Value。
 
-例如，当我们的 Query 为“fruit”，我们可以分别给三个 Key 赋予如下的权重：
+例如，当我们的 Query 为“fruit”，我们可以**分别给三个 Key 赋予如下的权重**：
 
 ```json
 {
@@ -77,41 +81,46 @@ $$
 value = 0.6 * 10 + 0.4 * 5 + 0 * 2 = 8
 $$
 
-给不同 Key 所赋予的不同权重，就是我们所说的注意力分数，也就是为了查询到 Query，我们应该赋予给每一个 Key 多少注意力。但是，如何针对每一个 Query，计算出对应的注意力分数呢？从直观上讲，我们可以认为 Key 与 Query 相关性越高，则其所应该赋予的注意力权重就越大。但是，我们如何能够找到一个合理的、能够计算出正确的注意力分数的方法呢？
+**给不同 Key 所赋予的不同权重，就是我们所说的注意力分数**，也就是为了查询到 Query，我们应该赋予给每一个 Key 多少注意力。但是，如何针对每一个 Query，计算出对应的注意力分数呢？从直观上讲，我们可以认为 Key 与 Query 相关性越高，则其所应该赋予的注意力权重就越大。但是，我们如何能够找到一个合理的、能够计算出正确的注意力分数的方法呢？
 
-在第一章中，我们有提到词向量的概念。通过合理的训练拟合，词向量能够表征语义信息，从而让语义相近的词在向量空间中距离更近，语义较远的词在向量空间中距离更远。我们往往用欧式距离来衡量词向量的相似性，但我们同样也可以用点积来进行度量：
+在第一章中，我们有提到词向量的概念。**通过合理的训练拟合，词向量能够表征语义信息，从而让语义相近的词在向量空间中距离更近，语义较远的词在向量空间中距离更远**。我们往往用欧式距离来衡量词向量的相似性，但我们同样也可以用**点积**来进行度量：
 
 $$
 v·w = \sum_{i}v_iw_i
 $$
 
-根据词向量的定义，语义相似的两个词对应的词向量的点积应该大于0，而语义不相似的词向量点积应该小于0。
+根据词向量的定义，**语义相似的两个词对应的词向量的点积应该大于0，而语义不相似的词向量点积应该小于0**。
 
-那么，我们就可以用点积来计算词之间的相似度。假设我们的 Query 为“fruit”，对应的词向量为 $q$ ；我们的 Key 对应的词向量为 $k = [v_{apple} v_{banana} v_{chair}]$ ,则我们可以计算 Query 和每一个键的相似程度：
+**假设 $q,k,v$ 维度分别为：**
+
+<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120211941298.png" alt="image-20261120211941298" style="zoom:50%;" />
+
+那么，我们就可以用点积来计算词之间的相似度。假设我们的 Query 为“fruit”，对应的词向量为 $q$ ；我们的 Key 对应的词向量为 $k = [k_{apple};k_{banana};k_{chair}]$ ,则我们可以计算 Query 和每一个键的相似程度：
 
 $$
 x = qK^T
 $$
 
-此处的 K 即为将所有 Key 对应的词向量堆叠形成的矩阵。基于矩阵乘法的定义，x 即为 q 与每一个 k 值的点积。现在我们得到的 x 即反映了 Query 和每一个 Key 的相似程度，我们再通过一个 Softmax 层将其转化为和为 1 的权重：
+此处的 K 即为将所有 Key 对应的词向量堆叠形成的矩阵。基于矩阵乘法的定义，x 即为 q 与每一个 k 值的点积。现在我们得到的 x 即反映了 Query 和每一个 Key 的相似程度，**我们再通过一个 Softmax 层将其转化为和为 1 的权重**：
 
 $$
 \text{softmax}(x)_i = \frac{e^{xi}}{\sum_{j}e^{x_j}}
 $$
 
-这样，得到的向量就能够反映 Query 和每一个 Key 的相似程度，同时又相加权重为 1，也就是我们的注意力分数了。最后，我们再将得到的注意力分数和值向量做对应乘积即可。根据上述过程，我们就可以得到注意力机制计算的基本公式：
+这样，得到的向量就能够反映 Query 和每一个 Key 的相似程度，同时又相加权重为 1，也就是我们的**注意力分数**了。最后，我们再将得到的**注意力分数和值向量做对应乘积**即可。根据上述过程，我们就可以得到注意力机制计算的基本公式：
 
+（形状：$1×d_k×d_k×n×n×d_v=1×d_v$）
 $$
 attention(Q,K,V) = softmax(qK^T)v
 $$
 
-不过，此时的值还是一个标量，同时，我们此次只查询了一个 Query。我们可以将值转化为维度为 $d_v$ 的向量，同时一次性查询多个 Query，同样将多个 Query 对应的词向量堆叠在一起形成矩阵 Q，得到公式：
+不过，此时的值还是一个标量，同时，我们此次只查询了一个 Query。我们可以将值转化为维度为 $d_v$ 的向量，**同时一次性查询多个 Query，同样将多个 Query 对应的词向量堆叠在一起形成矩阵 Q**，得到公式：
 
 $$
 attention(Q,K,V) = softmax(QK^T)V
 $$
 
-目前，我们离标准的注意力机制公式还差最后一步。在上一个公式中，如果 Q 和 K 对应的维度 $d_k$ 比较大，softmax 放缩时就非常容易受影响，使不同值之间的差异较大，从而影响梯度的稳定性。因此，我们要将 Q 和 K 乘积的结果做一个放缩：
+目前，我们离标准的注意力机制公式还差最后一步。在上一个公式中，**如果 Q 和 K 对应的维度 $d_k$ 比较大，softmax 放缩时就非常容易受影响，使不同值之间的差异较大，从而影响梯度的稳定性**。因此，我们要将 Q 和 K 乘积的结果做一个放缩：
 
 $$
 attention(Q,K,V) = softmax(\frac{QK^T}{\sqrt{d_k}})V
@@ -119,21 +128,37 @@ $$
 
 这也就是注意力机制的核心计算公式了。
 
+> [!NOTE]
+>
+> **补充：关于为什么是$attention(Q,K,V)=softmax(\frac{QK^T}{\sqrt{d_k}})V$**
+>
+> **概括：因为除以$\sqrt{d_k}$，能够使缩放后的点积具有与维度无关的方差。**
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120213256842.png" alt="image-20261120213256842" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120213334974.png" alt="image-20261120213334974" style="zoom:50%;" />
+>
+> 输入幅度较大时，Softmax 的输出越来越接近一个 One-Hot 向量。
+>
+> 这就是所谓的 Softmax 饱和现象
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120213505249.png" alt="image-20261120213505249" style="zoom:50%;" />
+
 ### 2.1.3 注意力机制的实现
 
-基于上文，我们可以很简单地使用 Pytorch 来实现注意力机制的代码：
+基于上文，我们可以很简单地使用 **Pytorch** 来实现注意力机制的代码：
 
 ```python
 '''注意力计算函数'''
-def attention(query, key, value, dropout=None):
+def attention(query, key, value, dropout=None):   #dropout=none表示调用函数时，可以不提供dropout参数
     '''
     args:
     query: 查询值矩阵
     key: 键值矩阵
     value: 真值矩阵
     '''
-    # 获取键向量的维度，键向量的维度和值向量的维度相同
-    d_k = query.size(-1) 
+    # 获取键向量的维度，键向量的维度和值向量的维度相同，即每个key的维度与value的维度相同
+    d_k = query.size(-1)     #获取Q矩阵最后一个维度的大小，并赋值给d_k
     # 计算Q与K的内积并除以根号dk
     # transpose——相当于转置
     scores = torch.matmul(query, key.transpose(-2, -1)) / math.sqrt(d_k)
@@ -149,26 +174,76 @@ def attention(query, key, value, dropout=None):
 
 注意，在上文代码中，我们假设输入的 q、k、v 是已经经过转化的词向量矩阵，也就是公式中的 Q、K、V。我们仅需要通过上述几行代码，就可以实现核心的注意力机制计算。
 
+> [!NOTE]
+>
+> 代码逐段解读：
+>
+> #### Tensor.size( )
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120214938046.png" alt="image-20261120214938046" style="zoom:50%;" />
+>
+> 我们执行：
+>
+> ```
+> x.size()
+> ```
+>
+> 得到：
+>
+> ```
+> torch.Size([2, 3])
+> ```
+>
+> 也就是说，`size()` 用于获取 Tensor 的形状（Shape）。
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120215038168.png" alt="image-20261120215038168" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120215100834.png" alt="image-20261120215100834" style="zoom:50%;" />
+>
+> #### key.transpose（-2, -1）
+>
+> `transpose()` 是 PyTorch 中用于交换两个维度的函数。
+>
+> 例如：
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120215244770.png" alt="image-20261120215244770" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120215306098.png" alt="image-20261120215306098" style="zoom:50%;" />
+>
+> key.transpose是交换Key的最后两个维度
+>
+> #### torch.matmul()：矩阵乘法
+>
+> `matmul()` 不只是用于二维矩阵乘法，它也支持批量矩阵乘法（Batch Matrix Multiplication），这在 Transformer 中非常重要
+>
+> #### Softmax：softmax()
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120215558831.png" alt="image-20261120215558831" style="zoom:50%;" />
+>
+> **第一维度为列，第二维度为行**
+>
+> **在行维度进行softmax计算，是因为每一行代表一个Query对于所有Key的注意力分配，经过softmax后即是注意力权重**
+
 ### 2.1.4 自注意力
 
-根据上文的分析，我们可以发现，注意力机制的本质是对两段序列的元素依次进行相似度计算，寻找出一个序列的每个元素对另一个序列的每个元素的相关度，然后基于相关度进行加权，即分配注意力。而这两段序列即是我们计算过程中 Q、K、V 的来源。
+根据上文的分析，我们可以发现，注意力机制的**本质**是**对两段序列的元素依次进行相似度计算，寻找出一个序列的每个元素对另一个序列的每个元素的相关度，然后基于相关度进行加权，即分配注意力**。而这两段序列即是我们计算过程中 Q、K、V 的来源。
 
-但是，在我们的实际应用中，我们往往只需要计算 Query 和 Key 之间的注意力结果，很少存在额外的真值 Value。也就是说，我们其实只需要拟合两个文本序列。​在经典的 注意力机制中，Q 往往来自于一个序列，K 与 V 来自于另一个序列，都通过参数矩阵计算得到，从而可以拟合这两个序列之间的关系。例如在 Transformer 的 Decoder 结构中，Q 来自于 Decoder 的输入，K 与 V 来自于 Encoder 的输出，从而拟合了编码信息与历史信息之间的关系，便于综合这两种信息实现未来的预测。
+但是，在我们的实际应用中，我们**往往只需要计算 Query 和 Key 之间的注意力结果**，很少存在额外的真值 Value。也就是说，**我们其实只需要拟合两个文本序列**。​在经典的注意力机制中，Q 往往来自于一个序列，K 与 V 来自于另一个序列，都通过参数矩阵计算得到，从而可以拟合这两个序列之间的关系。例如在 Transformer 的 **Decoder 结构中，Q 来自于 Decoder 的输入，K 与 V 来自于 Encoder 的输出**，从而拟合了编码信息与历史信息之间的关系，便于综合这两种信息实现未来的预测。
 
-​但在 Transformer 的 Encoder 结构中，使用的是 注意力机制的变种 —— 自注意力（self-attention，自注意力）机制。所谓自注意力，即是计算本身序列中每个元素对其他元素的注意力分布，即在计算过程中，Q、K、V 都由同一个输入通过不同的参数矩阵计算得到。在 Encoder 中，Q、K、V 分别是输入对参数矩阵 $W_q、W_k、W_v$ 做积得到，从而拟合输入语句中每一个 token 对其他所有 token 的关系。
+但在 Transformer 的 **Encoder 结构**中，使用的是 注意力机制的变种 —— **自注意力**（self-attention，自注意力）机制。所谓自注意力，即是**计算本身序列中每个元素对其他元素的注意力分布**，即在计算过程中，**Q、K、V 都由同一个输入通过不同的参数矩阵计算得到**。在 Encoder 中，Q、K、V 分别是输入对参数矩阵 $W_q、W_k、W_v$ 做积得到，从而拟合输入语句中每一个 token 对其他所有 token 的关系。
 
-通过自注意力机制，我们可以找到一段文本中每一个 token 与其他所有 token 的相关关系大小，从而建模文本之间的依赖关系。​在代码中的实现，self-attention 机制其实是通过给 Q、K、V 的输入传入同一个参数实现的：
+通过自注意力机制，我们可以找到一段文本中每一个 token 与其他所有 token 的相关关系大小，从而建模文本之间的依赖关系。​在代码中的实现，**self-attention 机制**其实是通过**给 Q、K、V 的输入传入同一个参数**实现的：
 
 ```python
 # attention 为上文定义的注意力计算函数
 attention(x, x, x)
 ```
 
-### 2.1.5 掩码自注意力
+### 2.1.5 掩码自注意力 (Mask Self-Attention)
 
-掩码自注意力，即 Mask Self-Attention，是指使用注意力掩码的自注意力机制。掩码的作用是遮蔽一些特定位置的 token，模型在学习的过程中，会忽略掉被遮蔽的 token。
+**掩码自注意力，即 Mask Self-Attention**，是指使用注意力掩码的自注意力机制。掩码的作用是**遮蔽一些特定位置的 token**，模型在学习的过程中，会忽略掉被遮蔽的 token。
 
-使用注意力掩码的核心动机是让模型只能使用历史信息进行预测而不能看到未来信息。使用注意力机制的 Transformer 模型也是通过类似于 n-gram 的语言模型任务来学习的，也就是对一个文本序列，不断根据之前的 token 来预测下一个 token，直到将整个文本序列补全。
+使用注意力掩码的核心动机是**让模型只能使用历史信息进行预测而不能看到未来信息**。使用注意力机制的 Transformer 模型也是通过**类似于 n-gram** 的语言模型任务来学习的，也就是对一个文本序列，**不断根据之前的 token 来预测下一个 token，直到将整个文本序列补全**。
 
 例如，如果待学习的文本序列是 【BOS】I like you【EOS】，那么，模型会按如下顺序进行预测和学习：
 
@@ -177,11 +252,11 @@ attention(x, x, x)
     Step 3：输入 【BOS】I like，输出 you
     Step 4：输入 【BOS】I like you，输出 【EOS】
 
-理论上来说，只要学习的语料足够多，通过上述的过程，模型可以学会任意一种文本序列的建模方式，也就是可以对任意的文本进行补全。
+理论上来说，只要学习的**语料**足够多，通过上述的过程，模型可以学会任意一种**文本序列的建模方式**，也就是可以对任意的文本进行补全。
 
-但是，我们可以发现，上述过程是一个串行的过程，也就是需要先完成 Step 1，才能做 Step 2，接下来逐步完成整个序列的补全。我们在一开始就说过，Transformer 相对于 RNN 的核心优势之一即在于其可以并行计算，具有更高的计算效率。如果对于每一个训练语料，模型都需要串行完成上述过程才能完成学习，那么很明显没有做到并行计算，计算效率很低。
+但是，我们可以发现，上述过程是一个**串行的过程**，也就是需要先完成 Step 1，才能做 Step 2，接下来逐步完成整个序列的补全。我们在一开始就说过，Transformer 相对于 RNN 的核心优势之一即在于其可以**并行计算**，具有更高的计算效率。如果对于每一个训练语料，模型都需要串行完成上述过程才能完成学习，那么很明显没有做到并行计算，计算效率很低。
 
-针对这个问题，Transformer 就提出了掩码自注意力的方法。掩码自注意力会生成一串掩码，来遮蔽未来信息。例如，我们待学习的文本序列仍然是 【BOS】I like you【EOS】，我们使用的注意力掩码是【MASK】，那么模型的输入为：
+针对这个问题，Transformer 就提出了掩码自注意力的方法。**掩码自注意力会生成一串掩码，来遮蔽未来信息**。例如，我们待学习的文本序列仍然是 【BOS】I like you【EOS】，我们**使用的注意力掩码是【MASK】**，那么模型的**输入**为：
 
     <BOS> 【MASK】【MASK】【MASK】【MASK】
     <BOS>    I   【MASK】 【MASK】【MASK】
@@ -189,9 +264,49 @@ attention(x, x, x)
     <BOS>    I     like    you  【MASK】
     <BOS>    I     like    you   </EOS>
 
-在每一行输入中，模型仍然是只看到前面的 token，预测下一个 token。但是注意，上述输入不再是串行的过程，而可以一起并行地输入到模型中，模型只需要每一个样本根据未被遮蔽的 token 来预测下一个 token 即可，从而实现了并行的语言模型。
+> [!NOTE]
+>
+> I, like, you, 【EOS】是怎么获取的呢？语料吗？**训练时可以理解有并行，但是预测如何体现并行**？
 
-观察上述的掩码，我们可以发现其实则是一个和文本序列等长的上三角矩阵。我们可以简单地通过创建一个和输入同等长度的上三角矩阵作为注意力掩码，再使用掩码来遮蔽掉输入即可。也就是说，当输入维度为 （batch_size, seq_len, hidden_size）时，我们的 Mask 矩阵维度一般为 (1, seq_len, seq_len)（通过广播实现同一个 batch 中不同样本的计算）。
+在每一行输入中，模型仍然是只看到前面的 token，预测下一个 token。但是注意，上述输入不再是串行的过程，而可以**一起并行地输入到模型中**，模型只需要**每一个样本根据未被遮蔽的 token 来预测下一个 token 即可**，从而实现了并行的语言模型。
+
+观察上述的**掩码**，我们可以发现其**本质上是一个和文本序列等长的上三角矩阵**。我们可以简单地通过**创建一个和输入同等长度的上三角矩阵作为注意力掩码，再使用掩码来遮蔽掉输入即可**。也就是说，当输入维度为 （batch_size, seq_len, hidden_size）时，我们的 Mask 矩阵维度一般为 (1, seq_len, seq_len)（通过**广播**实现同一个 batch 中不同样本的计算）。
+
+> [!NOTE]
+>
+> 关于输入维度与Mask矩阵维度
+>
+> 先看输入数据的维度：
+>
+> \[ X\in\mathbb{R}^{B\times L\times H} \]
+>
+> 其中：
+>
+> - \(B\)：batch_size，一批有多少个样本。
+> - \(L\)：seq_len，**每个样本有多少个 Token**。
+> - \(H\)：hidden_size，**每个 Token 的隐藏层维度**。
+>
+> 假设：
+>
+> \[ X\in\mathbb{R}^{2\times4\times768} \]
+>
+> 这意味着：
+>
+> - 一批有 2 个样本。
+> - 每个样本有 4 个 Token。
+> - 每个 Token 有 768 维隐藏表示。
+>
+> 现在，假设我们要对这两个样本分别计算 Self-Attention。
+>
+> 对于每个样本，注意力分数矩阵的维度都是：
+>
+> \[ QK^T\in\mathbb{R}^{4\times4} \]
+>
+> 因此，整个 Batch 的注意力分数矩阵维度是：
+>
+> \[ QK^T\in\mathbb{R}^{2\times4\times4} \]
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123170938578.png" alt="image-20261123170938578" style="zoom:50%;" />
 
 在具体实现中，我们通过以下代码生成 Mask 矩阵：
 
@@ -200,10 +315,16 @@ attention(x, x, x)
 # 先通过 full 函数创建一个 1 * seq_len * seq_len 的矩阵
 mask = torch.full((1, args.max_seq_len, args.max_seq_len), float("-inf"))
 # triu 函数的功能是创建一个上三角矩阵
-mask = torch.triu(mask, diagonal=1)
+mask = torch.triu(mask, diagonal=1)    #diagonal=1 表示从主对角线往上偏移一条对角线开始保留。
 ```
 
-生成的 Mask 矩阵会是一个上三角矩阵，上三角位置的元素均为 -inf，其他位置的元素置为0。
+生成的 Mask 矩阵会是一个上三角矩阵，**上三角位置的元素均为 -inf**，其他位置的元素置为0。
+
+> [!NOTE]
+>
+> 代码解读
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123171933811.png" alt="image-20261123171933811" style="zoom:50%;" />
 
 在注意力计算时，我们会将计算得到的注意力分数与这个掩码做和，再进行 Softmax 操作：
 
@@ -215,9 +336,98 @@ scores = F.softmax(scores.float(), dim=-1).type_as(xq)
 
 通过做求和，上三角区域（也就是应该被遮蔽的 token 对应的位置）的注意力分数结果都变成了 `-inf`，而下三角区域的分数不变。再做 Softmax 操作，`-inf` 的值在经过 Softmax 之后会被置为 0，从而忽略了上三角区域计算的注意力分数，从而实现了注意力遮蔽。
 
+> [!NOTE]
+>
+> 很神奇，这样softmax虽然作用在每个完整的样本上，但是因为掩码-inf存在，最后的结果近似等同于部分序列样本序列注意力分配的softmax计算结果
+
+> [!NOTE]
+>
+> 代码解读：
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123172031291.png" alt="image-20261123172031291" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123172159310.png" alt="image-20261123172159310" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123172230986.png" alt="image-20261123172230986" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123172254371.png" alt="image-20261123172254371" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123172308352.png" alt="image-20261123172308352" style="zoom:50%;" />
+
 ### 2.1.6 多头注意力
 
-注意力机制可以实现并行化与长期依赖关系拟合，但一次注意力计算只能拟合一种相关关系，单一的注意力机制很难全面拟合语句序列里的相关关系。因此 Transformer 使用了多头注意力机制（Multi-Head Attention），即同时对一个语料进行多次注意力计算，每次注意力计算都能拟合不同的关系，将最后的多次结果拼接起来作为最后的输出，即可更全面深入地拟合语言信息。
+注意力机制可以实现**并行化**与**长期依赖关系拟合**，但**一次注意力计算只能拟合一种相关关系**，**单一的注意力机制很难全面拟合语句序列里的相关关系**。
+
+> [!NOTE]
+>
+> #### 补充：
+>
+> #### Attention 的并行化优势：
+>
+> - 不存在 RNN 那种必须逐步传递的隐藏状态依赖。
+>
+> - 可以将多个 Token 的计算组织成矩阵运算。
+>
+> - GPU 可以充分利用矩阵运算的并行计算能力。
+>
+> #### 长期依赖关系指：
+>
+>   **一个 Token 的语义可能依赖于距离它很远的另一个 Token。**
+>
+>   例如：
+>
+>   > 我昨天在图书馆借的那本书，今天终于读完了。
+>
+>   这里的「读完了」与前面的「书」存在语义联系。
+>
+>   如果模型要理解这句话，就需要建立「书」和「读完了」之间的联系
+>
+> 当两个 Token 相距很远时，信息需要经过很多次隐藏状态的传递。
+>
+> 这会带来两个问题：
+>
+> - **信息衰减**：早期 Token 的信息可能在多次状态更新中逐渐丢失。
+> - **梯度消失**：反向传播时，梯度需要经过多个时间步，可能逐渐变得很小。
+>
+> 因此，RNN 在学习长距离依赖关系时存在困难
+>
+> 再看 Self-Attention。
+>
+> 其核心计算公式为：
+>
+> \[ Attention(Q,K,V) = Softmax\left( \frac{QK^T}{\sqrt{d_k}} \right)V \]
+>
+> 我们重点看其中的注意力权重：
+>
+> \[ \alpha_{ij} = \frac{ \exp(q_i k_j^T/\sqrt{d_k}) }{ \sum_{t}\exp(q_i k_t^T/\sqrt{d_k}) } \]
+>
+> 其中：
+>
+> - \(q_i\)：第 \(i\) 个 Token 的 Query。
+> - \(k_j\)：第 \(j\) 个 Token 的 Key。
+> - \(\alpha_{ij}\)：第 \(i\) 个 Token 对第 \(j\) 个 Token 的注意力权重。
+>
+> 注意，这里的 \(i\) 和 \(j\) 可以相距很远。
+>
+> 例如，假设：
+>
+> - 第 2 个 Token 是「书」。
+> - 第 10 个 Token 是「读完了」。
+>
+> 那么，第 10 个 Token 在计算注意力时，可以直接关注第 2 个 Token：
+>
+> \[ \alpha_{10,2} \]
+>
+> 如果两者之间具有较强的语义关联，模型就可以学习到较高的注意力权重
+>
+> #### 总结：
+>
+> Attention 的核心变化是打破了传统 RNN 的链式信息传递结构。
+>
+> - 打破链式依赖，使多个位置可以并行计算。
+> - 建立直接连接，使远距离 Token 可以直接交换信息
+
+因此 Transformer 使用了**多头注意力机制（Multi-Head Attention）**，即同时对一个语料**进行多次注意力计算**，**每次注意力计算都能拟合不同的关系，将最后的多次结果拼接起来作为最后的输出，即可更全面深入地拟合语言信息**。
 
 在原论文中，作者也通过实验证实，多头注意力计算中，每个不同的注意力头能够拟合语句中的不同信息，如图2.4所示：
 
@@ -226,9 +436,9 @@ scores = F.softmax(scores.float(), dim=-1).type_as(xq)
   <p>图2.4 多头注意力机制</p>
 </div>
 
-​上层与下层分别是两个注意力头对同一段语句序列进行自注意力计算的结果，可以看到，对于不同的注意力头，能够拟合不同层次的相关信息。通过多个注意力头同时计算，能够更全面地拟合语句关系。
+上层与下层分别是**两个注意力头**对**同一段语句序列**进行**自注意力计算**的结果，可以看到，对于不同的注意力头，能够**拟合不同层次的相关信息**。通过多个注意力头同时计算，能够更全面地拟合语句关系。
 
-事实上，所谓的多头注意力机制其实就是将原始的输入序列进行多组的自注意力处理；然后再将每一组得到的自注意力结果拼接起来，再通过一个线性层进行处理，得到最终的输出。我们用公式可以表示为：
+事实上，所谓的**多头注意力机制**其实就是**将原始的输入序列进行多组的自注意力处理**；然后再将每一组得到的自注意力结果拼接起来，再通过一个线性层进行处理，得到最终的输出。我们用公式可以表示为：
 
 $$
 \mathrm{MultiHead}(Q, K, V) = \mathrm{Concat}(\mathrm{head_1}, ...,
@@ -238,58 +448,149 @@ $$
 
 其最直观的代码实现并不复杂，即 n 个头就有 n 组3个参数矩阵，每一组进行同样的注意力计算，但由于是不同的参数矩阵从而通过反向传播实现了不同的注意力结果，然后将 n 个结果拼接起来输出即可。
 
-但上述实现时空复杂度均较高，我们可以通过矩阵运算巧妙地实现并行的多头计算，其核心逻辑在于使用三个组合矩阵来代替了n个参数矩阵的组合，也就是矩阵内积再拼接其实等同于拼接矩阵再内积。具体实现可以参考下列代码：
+> [!NOTE]
+>
+> 多头注意力机制：将**原始的输入序列**进行**多组的自注意力处理**，然后将每一组得到的**自注意力结果拼接**起来，再**经过一个线性层处理**，得到最终的输出。
+>
+> ***各个注意力头的区别**：**Attention 的计算公式是固定的，不同注意力头的区别主要来自各自独立的、可训练的** \(W_Q、W_K、W_V\) **参数矩阵**
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123215726309.png" alt="image-20261123215726309" style="zoom:50%;" />
+>
+> 数学表达：
+>
+> \[ \boxed{ head_i= Attention(XW_Q^{(i)},XW_K^{(i)},XW_V^{(i)}) } \]
+>
+> 其中 \(i\) 表示第几个注意力头。
+>
+> 假设一个句子中有很多种关系：
+>
+> - 代词与指代对象的关系；
+> - 动词与宾语的关系；
+> - 形容词与名词的关系；
+> - 其他上下文关系。
+>
+> 单个 Attention Head 只有一套 Q、K、V 投影参数。
+>
+> Multi-Head Attention 则允许模型学习多套不同的投影方式，从不同的表示子空间提取信息。
+
+> [!NOTE]
+>
+> #### 多个head如何实现Concatenation?
+>
+> 多个head结果拼接后，**每个token的表示维度得到扩展**
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123220449263.png" alt="image-20261123220449263" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123220436140.png" alt="image-20261123220436140" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123220540682.png" alt="image-20261123220540682" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123220610939.png" alt="image-20261123220610939" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123220718293.png" alt="image-20261123220718293" style="zoom:50%;" />
+
+> [!NOTE]
+>
+> #### 基础知识补充：隐藏层维度 (≠隐藏层)
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123220953193.png" alt="image-20261123220953193" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123221028145.png" alt="image-20261123221028145" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123221258218.png" alt="image-20261123221258218" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123221322303.png" alt="image-20261123221322303" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123221423359.png" alt="image-20261123221423359" style="zoom:50%;" />
+
+> [!NOTE]
+>
+> #### 基础知识补充：FFN层 (Feed-Forward Netword)
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123221651083.png" alt="image-20261123221651083" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123221717951.png" alt="image-20261123221717951" style="zoom:50%;" />
+
+但上述实现时空复杂度均较高，我们可以**通过矩阵运算巧妙地实现并行的多头计算**，其核心逻辑在于**使用三个组合矩阵来代替了n个参数矩阵的组合**，也就是**矩阵内积再拼接其实等同于拼接矩阵再内积**。具体实现可以参考下列代码：
+
+<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261127233023605.png" alt="image-20261127233023605" style="zoom:50%;" />
 
 ```python
-import torch.nn as nn
-import torch
+import torch.nn as nn     #PyTorch 的神经网络模块，包含 Linear、Dropout、LayerNorm 等常用组件
+import torch    #PyTorch 的核心库，提供张量运算、矩阵乘法等功能
+import torch.nn.functional as F
+import math
 
 '''多头自注意力计算模块'''
-class MultiHeadAttention(nn.Module):
+class MultiHeadAttention(nn.Module):    #nn.Module：PyTorch 中所有神经网络模块的基类
 
     def __init__(self, args: ModelArgs, is_causal=False):
         # 构造函数
-        # args: 配置对象
+        # args: 模型配置对象，里面存放模型维度、注意力头数、Dropout 概率等超参数
         super().__init__()
+        # 调用父类 nn.Module 的初始化函数。这是自定义 PyTorch 模块时的标准操作
         # 隐藏层维度必须是头数的整数倍，因为后面我们会将输入拆成头数个矩阵
-        assert args.dim % args.n_heads == 0
+        assert args.dim % args.n_heads == 0   #assert A：要求A必须为True，否则抛出异常停止运行
         # 每个头的维度，等于模型维度除以头的总数。
         self.head_dim = args.dim // args.n_heads
         self.n_heads = args.n_heads
-
-        # Wq, Wk, Wv 参数矩阵，每个参数矩阵为 n_embd x dim
-        # 这里通过三个组合矩阵来代替了n个参数矩阵的组合，其逻辑在于矩阵内积再拼接其实等同于拼接矩阵再内积，
-        # 不理解的读者可以自行模拟一下，每一个线性层其实相当于n个参数矩阵的拼接
+#1. 定义组合矩阵（3个Linear）
+        # Wq, Wk, Wv 参数矩阵，每个参数矩阵为 n_embd x dim    #n_embd是什么
+        # 这里通过三个组合矩阵来代替了n个参数矩阵的组合，其逻辑在于矩阵内积再拼接其实等同于拼接矩阵再内积（一次性计算全部8个头的Q、K、V）
+        # 每一个线性层其实相当于n个参数矩阵的拼接
+        #nn.Linear表示一个线性变换，Y=XW+b，nn.Linear(输入特征维度,输出特征维度,是否使用偏置项)
         self.wq = nn.Linear(args.n_embd, self.n_heads * self.head_dim, bias=False)
         self.wk = nn.Linear(args.n_embd, self.n_heads * self.head_dim, bias=False)
         self.wv = nn.Linear(args.n_embd, self.n_heads * self.head_dim, bias=False)
-        # 输出权重矩阵，维度为 dim x dim（head_dim = dim / n_heads）
-        self.wo = nn.Linear(self.n_heads * self.head_dim, args.dim, bias=False)
+#2. 定义输出投影层（一个Linear）
+        # 输出权重矩阵，其输入为Concat(head_1,...,head_n_heads)，维度为 dim x dim（head_dim = dim / n_heads）
+        self.wo = nn.Linear(self.n_heads * self.head_dim, args.dim, bias=False)  
+        #为什么一个是self.n_head*self.head_dim，一个是args.dim？
+        
+#3. 定义Dropout
         # 注意力的 dropout
-        self.attn_dropout = nn.Dropout(args.dropout)
+        self.attn_dropout = nn.Dropout(args.dropout) 
+        #nn.Dropout(p)的作用是在训练过程中，按照概率p随机将部分元素置为0，并对保留下来的元素进行缩放，以实现正则化，降低过拟合风险（再仔细了解下）
         # 残差连接的 dropout
         self.resid_dropout = nn.Dropout(args.dropout)
-        self.is_causal = is_causal
+        self.is_causal = is_causal   
+        #self.is_causal 保存是否使用因果掩码的信息，供后续 forward 使用
 
+#4. 创建注意力掩码
         # 创建一个上三角矩阵，用于遮蔽未来信息
         # 注意，因为是多头注意力，Mask 矩阵比之前我们定义的多一个维度
         if is_causal:
-            mask = torch.full((1, 1, args.max_seq_len, args.max_seq_len), float("-inf"))
-            mask = torch.triu(mask, diagonal=1)
+            mask = torch.full((1, 1, args.max_seq_len, args.max_seq_len), float("-inf"))      #torch.full(size, fill_value)，创建一个指定形状，所有元素都相同的张量
+            #这里Mask形状是(1,1,T_max,T_max)的原因是现在注意力分数矩阵维度为B×H×T×T（为什么有两个T？这里B是指batch数量，H是指head数量吗）            
+            mask = torch.triu(mask, diagonal=1)   #从主对角线往上偏移1条对角线开始保留，其他元素置零
             # 注册为模型的缓冲区
             self.register_buffer("mask", mask)
+            #register_buffer() 用于将一个张量注册为模型的缓冲区。
+            # 它有三个特点：
+            # 1. 不会被当作可训练参数参与梯度更新。
+            # 2. 随着模型调用 .to(device)，自动移动到对应设备，例如 GPU。
+            # 3. 默认会被保存到模型的 state_dict 中。
+            # 是人为规定的注意力规则，所有位置是否可见已经确定，不需要通过反向传播学习
+      
 
     def forward(self, q: torch.Tensor, k: torch.Tensor, v: torch.Tensor):
-
+        #: torch.Tensor是类型注解
+#1. 获取输入张量的维度
         # 获取批次大小和序列长度，[batch_size, seq_len, dim]
-        bsz, seqlen, _ = q.shape
+        bsz, seqlen, _ = q.shape   
+        #例如q.shape=(2,10,512)，bsz=2, seqlen=10，即批次大小为2，序列长度为10，隐藏层维度为512
 
-        # 计算查询（Q）、键（K）、值（V）,输入通过参数矩阵层，维度为 (B, T, n_embed) x (n_embed, dim) -> (B, T, dim)
-        xq, xk, xv = self.wq(q), self.wk(k), self.wv(v)
+#2. 计算QKV
+        # 计算查询（Q）、键（K）、值（V），输入通过参数矩阵层
+        # 维度为 (B, T, n_embed) x (n_embed, dim) -> (B, T, dim)
+        xq, xk, xv = self.wq(q), self.wk(k), self.wv(v)   
+        #公式里X_Q=Q W_Q
+        #这是什么用法? self.wq(q)?
 
-        # 将 Q、K、V 拆分成多头，维度为 (B, T, n_head, dim // n_head)，然后交换维度，变成 (B, n_head, T, dim // n_head)
+        # 将 Q、K、V 拆分成多头，维度从(B, T, dim)变为 (B, T, n_head, dim // n_head)，然后利用转置交换第1，第2维度，变成 (B, n_head, T, dim // n_head)
+        #即从(B,T,H,d_h)变成(B,H,T,d_h)
         # 因为在注意力计算中我们是取了后两个维度参与计算
-        # 为什么要先按B*T*n_head*C//n_head展开再互换1、2维度而不是直接按注意力输入展开，是因为view的展开方式是直接把输入全部排开，
+        # 为什么要先按B*T*n_head*C//n_head展开再互换1、2维度而不是直接按注意力输入展开，是因为view的展开方式是直接把输入全部排开，不会改变其中的数据排列顺序
         # 然后按要求构造，可以发现只有上述操作能够实现我们将每个头对应部分取出来的目标
         xq = xq.view(bsz, seqlen, self.n_heads, self.head_dim)
         xk = xk.view(bsz, seqlen, self.n_heads, self.head_dim)
@@ -297,17 +598,23 @@ class MultiHeadAttention(nn.Module):
         xq = xq.transpose(1, 2)
         xk = xk.transpose(1, 2)
         xv = xv.transpose(1, 2)
+        #为什么需要交换：因为我们希望将注意力头数H放在序列长度T的前面
+        #这样，后续执行矩阵乘法时，每个batch下的8个注意力头就可以作为一组批量矩阵运算来处理。也就是说，后面不需要使用 Python 的 for 循环逐个计算注意力头。
+        #实现并行多头注意力的第二个关键：将注意力头作为矩阵运算的批次维度
 
         # 注意力计算
-        # 计算 QK^T / sqrt(d_k)，维度为 (B, nh, T, hs) x (B, nh, hs, T) -> (B, nh, T, T)
-        scores = torch.matmul(xq, xk.transpose(2, 3)) / math.sqrt(self.head_dim)
+        # 计算 QK^T / sqrt(d_k)
+        #维度为 (B, nh, T, d_h) x (B, nh, d_h, T) -> (B, nh, T, T)
+        scores = torch.matmul(xq, xk.transpose(2, 3)) / math.sqrt(self.head_dim)               #head_dim是各个头的隐藏层维度，即d_h
         # 掩码自注意力必须有注意力掩码
         if self.is_causal:
-            assert hasattr(self, 'mask')
-            # 这里截取到序列长度，因为有些序列可能比 max_seq_len 短
+            assert hasattr(self, 'mask')    #检查当前模块是否存在 mask 属性
+            # 这里截取到seqlen，因为有些序列可能比 max_seq_len 短
             scores = scores + self.mask[:, :, :seqlen, :seqlen]
         # 计算 softmax，维度为 (B, nh, T, T)
         scores = F.softmax(scores.float(), dim=-1).type_as(xq)
+        # 将分数转换为 32 位浮点数进行 Softmax 运算，有助于提高数值计算的稳定性
+        # .type_as(xq)：将计算结果转换为与 xq 相同的数据类型
         # 做 Dropout
         scores = self.attn_dropout(scores)
         # V * Score，维度为(B, nh, T, T) x (B, nh, T, hs) -> (B, nh, T, hs)
@@ -317,13 +624,44 @@ class MultiHeadAttention(nn.Module):
         # 将多头的结果拼接起来, 先交换维度为 (B, T, n_head, dim // n_head)，再拼接成 (B, T, n_head * dim // n_head)
         # contiguous 函数用于重新开辟一块新内存存储，因为Pytorch设置先transpose再view会报错，
         # 因为view直接基于底层存储得到，然而transpose并不会改变底层存储，因此需要额外存储
-        output = output.transpose(1, 2).contiguous().view(bsz, seqlen, -1)
+        output = output.transpose(1, 2).contiguous().view(bsz, seqlen, -1) 
+        # view用于合并最后两个维度。-1表示让python自动推断该维度大小
+        # 先理解一个概念：张量的逻辑形状和它在内存中的实际存储顺序不是完全相同的概念。
+        #例如，transpose() 通常不会真的把底层数据重新排列，而是通过修改张量的 stride（步长）来改变维度的访问方式。
+        #所以，经过 transpose() 后，张量往往变成非连续存储的。
+        #而 view() 要求张量的内存布局满足相应的连续性条件，否则可能报错。
+        #contiguous() 的作用就是：
+        #将张量转换为连续的内存布局，必要时重新分配并复制数据
 
         # 最终投影回残差流。
         output = self.wo(output)
         output = self.resid_dropout(output)
         return output
 ```
+
+<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261127233515654.png" alt="image-20261127233515654" style="zoom:50%;" />
+
+> [!NOTE]
+>
+> ### 思考：模型究竟是怎样从没有标注的文本中，自己学会词语之间的语义关系的？
+>
+> #### 1. 模型从哪里获得训练样本
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123214407097.png" alt="image-20261123214407097" style="zoom:50%;" />
+>
+> #### 2. Word2Vec：让语义相近的词的词向量相似
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123214544689.png" alt="image-20261123214544689" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123214628272.png" alt="image-20261123214628272" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123214700979.png" alt="image-20261123214700979" style="zoom:50%;" />
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123214759015.png" alt="image-20261123214759015" style="zoom:50%;" />
+>
+> #### 3. Transformer中语义关系的学习
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123215025604.png" alt="image-20261123215025604" style="zoom:50%;" />
 
 ## 2.2 Encoder-Decoder
 
@@ -438,7 +776,7 @@ class LayerNorm(nn.Module):
 
 由于 Transformer 模型结构较复杂、层数较深，​为了避免模型退化，Transformer 采用了残差连接的思想来连接每一个子层。残差连接，即下一层的输入不仅是上一层的输出，还包括上一层的输入。残差连接允许最底层信息直接传到最高层，让高层专注于残差的学习。
 
-​例如，在 Encoder 中，在第一个子层，输入会先进行层归一化（Layer Norm），然后进入多头自注意力层，其输出会与原输入相加。在第二个子层也是一样。即：
+例如，在 Encoder 中，在第一个子层，输入会先进行层归一化（Layer Norm），然后进入多头自注意力层，其输出会与原输入相加。在第二个子层也是一样。即：
 
 $$
 x = x + MultiHeadSelfAttention(LayerNorm(x))
@@ -604,7 +942,7 @@ self.tok_embeddings = nn.Embedding(args.vocab_size, args.dim)
 
 但从上文对注意力机制的分析我们可以发现，在注意力机制的计算过程中，对于序列中的每一个 token，其他各个位置对其来说都是平等的，即“我喜欢你”和“你喜欢我”在注意力机制看来是完全相同的，但无疑这是注意力机制存在的一个巨大问题。因此，为使用序列顺序信息，保留序列中的相对位置信息，Transformer 采用了位置编码机制，该机制也在之后被多种模型沿用。
 
-​位置编码，即根据序列中 token 的相对位置对其进行编码，再将位置编码加入词向量编码中。位置编码的方式有很多，Transformer 使用了正余弦函数来进行位置编码（绝对位置编码Sinusoidal），其编码方式为：
+位置编码，即根据序列中 token 的相对位置对其进行编码，再将位置编码加入词向量编码中。位置编码的方式有很多，Transformer 使用了正余弦函数来进行位置编码（绝对位置编码Sinusoidal），其编码方式为：
 
 $$
 PE(pos, 2i) = sin(pos/10000^{2i/d_{model}})\\
@@ -624,7 +962,7 @@ $$
 \end{bmatrix}
 $$
 
-​则经过位置编码后的词向量为：
+则经过位置编码后的词向量为：
 
 $$
 \rm x_{PE} = \begin{bmatrix} 
