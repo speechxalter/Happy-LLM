@@ -665,17 +665,17 @@ class MultiHeadAttention(nn.Module):    #nn.Module：PyTorch 中所有神经网�
 
 ## 2.2 Encoder-Decoder
 
-在上一节，我们详细介绍了 Transformer 的核心——注意力机制。在《Attention is All You Need》一文中，作者通过仅使用注意力机制而抛弃传统的 RNN、CNN 架构搭建出 Transformer 模型，从而带来了 NLP 领域的大变革。在 Transformer 中，使用注意力机制的是其两个核心组件——Encoder（编码器）和 Decoder（解码器）。事实上，后续基于 Transformer 架构而来的预训练语言模型基本都是对 Encoder-Decoder 部分进行改进来构建新的模型架构，例如只使用 Encoder 的 BERT、只使用 Decoder 的 GPT 等。
+在上一节，我们详细介绍了 Transformer 的核心——注意力机制。在《Attention is All You Need》一文中，作者通过仅使用注意力机制而抛弃传统的 RNN、CNN 架构搭建出 Transformer 模型，从而带来了 NLP 领域的大变革。在 Transformer 中，使用注意力机制的是其两个核心组件——**Encoder（编码器）**和 **Decoder（解码器）**。事实上，后续基于 Transformer 架构而来的预训练语言模型基本都是对 Encoder-Decoder 部分进行改进来构建新的模型架构，例如只使用 Encoder 的 BERT、只使用 Decoder 的 GPT 等。
 
-在本节中，我们将以上一节所介绍的 注意力机制为基础，从 Transformer 所针对的 Seq2Seq 任务出发，解析 Transformer 的 Encoder-Decoder 结构。
+在本节中，我们将以上一节所介绍的注意力机制为基础，从 Transformer 所针对的 **Seq2Seq 任务**出发，解析 Transformer 的 Encoder-Decoder 结构。
 
 ### 2.2.1 Seq2Seq 模型
 
-Seq2Seq，即序列到序列，是一种经典 NLP 任务。具体而言，是指模型输入的是一个自然语言序列 $input = (x_1, x_2, x_3...x_n)$ ，输出的是一个可能不等长的自然语言序列 $output = (y_1, y_2, y_3...y_m)$ 。事实上，Seq2Seq 是 NLP 最经典的任务，几乎所有的 NLP 任务都可以视为 Seq2Seq 任务。例如文本分类任务，可以视为输出长度为 1 的目标序列（如在上式中 $m$ = 1）；词性标注任务，可以视为输出与输入序列等长的目标序列（如在上式中 $m$ = $n$ ）。
+Seq2Seq，即序列到序列，是一种经典 NLP 任务。具体而言，是指模型**输入的是一个自然语言序列** $input = (x_1, x_2, x_3...x_n)$ ，输出的是一个**可能不等长的自然语言序列** $output = (y_1, y_2, y_3...y_m)$ 。事实上，Seq2Seq 是 NLP 最经典的任务，几乎所有的 NLP 任务都可以视为 Seq2Seq 任务。例如文本分类任务，可以视为输出长度为 1 的目标序列（如在上式中 $m$ = 1）；词性标注任务，可以视为输出与输入序列等长的目标序列（如在上式中 $m$ = $n$ ）。
 
 机器翻译任务即是一个经典的 Seq2Seq 任务，例如，我们的输入可能是“今天天气真好”，输出是“Today is a good day.”。Transformer 是一个经典的 Seq2Seq 模型，即模型的输入为文本序列，输出为另一个文本序列。事实上，Transformer 一开始正是应用在机器翻译任务上的。
 
-对于 Seq2Seq 任务，一般的思路是对自然语言序列进行编码再解码。所谓编码，就是将输入的自然语言序列通过隐藏层编码成能够表征语义的向量（或矩阵），可以简单理解为更复杂的词向量表示。而解码，就是对输入的自然语言序列编码得到的向量或矩阵通过隐藏层输出，再解码成对应的自然语言目标序列。通过编码再解码，就可以实现 Seq2Seq 任务。
+对于 Seq2Seq 任务，一般的思路是**对自然语言序列进行编码再解码**。所谓编码，就是将输入的自然语言序列**通过隐藏层编码成能够表征语义的向量（或矩阵）**，可以简单理解为更复杂的词向量表示。而解码，就是对输入的**自然语言序列编码**得到的向量或矩阵通过隐藏层输出，再**解码成对应的自然语言目标序列**。通过编码再解码，就可以实现 Seq2Seq 任务。
 
 Transformer 中的 Encoder，就是用于上述的编码过程；Decoder 则用于上述的解码过程。Transformer 结构，如图2.5所示：
 
@@ -684,21 +684,22 @@ Transformer 中的 Encoder，就是用于上述的编码过程；Decoder 则用�
   <p>图2.5 编码器-解码器结构</p>
 </div>
 
-Transformer 由 Encoder 和 Decoder 组成，每一个 Encoder（Decoder）又由 6个 Encoder（Decoder）Layer 组成。输入源序列会进入 Encoder 进行编码，到 Encoder Layer 的最顶层再将编码结果输出给 Decoder Layer 的每一层，通过 Decoder 解码后就可以得到输出目标序列了。
+Transformer 由 Encoder 和 Decoder 组成，**每一个 Encoder（Decoder）又由 6个 Encoder（Decoder）Layer 组成**。输入源序列会进入 Encoder 进行编码，到 Encoder Layer 的**最顶层**再将编码结果输出给 Decoder Layer 的**每一层**，通过 Decoder 解码后就可以得到输出目标序列了。
 
-接下来，我们将首先介绍 Encoder 和 Decoder 内部传统神经网络的经典结构——前馈神经网络（FNN）、层归一化（Layer Norm）和残差连接（Residual Connection），然后进一步分析 Encoder 和 Decoder 的内部结构。
+接下来，我们将首先介绍 Encoder 和 Decoder 内部传统神经网络的经典结构——**前馈神经网络（FNN）**、**层归一化（Layer Norm）**和**残差连接（Residual Connection）**，然后进一步分析 Encoder 和 Decoder 的内部结构。
 
 ### 2.2.2 前馈神经网络
 
-前馈神经网络（Feed Forward Neural Network，下简称 FNN），也就是我们在上一节提过的每一层的神经元都和上下两层的每一个神经元完全连接的网络结构。每一个 Encoder Layer 都包含一个上文讲的注意力机制和一个前馈神经网络。前馈神经网络的实现是较为简单的：
+前馈神经网络（**F**eed Forward **N**eural **N**etwork，下简称 FNN），也就是我们在上一节提过的**每一层的神经元都和上下两层的每一个神经元完全连接**的网络结构。每一个 Encoder Layer 都包含一个上文讲的注意力机制和一个前馈神经网络。前馈神经网络的实现是较为简单的：
 
 ```python
-class MLP(nn.Module):
+class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Class）。这里是让MLP继承nn.Module，这样MLP能够使用PyTorch提供的模型管理机制
     '''前馈神经网络'''
     def __init__(self, dim: int, hidden_dim: int, dropout: float):
         super().__init__()
         # 定义第一层线性变换，从输入维度到隐藏维度
         self.w1 = nn.Linear(dim, hidden_dim, bias=False)
+        #创建一个nn.Linear类的实例，并且将这个实例赋值给当前MLP对象的w1属性
         # 定义第二层线性变换，从隐藏维度到输入维度
         self.w2 = nn.Linear(hidden_dim, dim, bias=False)
         # 定义dropout层，用于防止过拟合
@@ -708,75 +709,543 @@ class MLP(nn.Module):
         # 前向传播函数
         # 首先，输入x通过第一层线性变换和RELU激活函数
         # 最后，通过第二层线性变换和dropout层
-        return self.dropout(self.w2(F.relu(self.w1(x))))
+        return self.dropout(self.w2(F.relu(self.w1(x))))   #这样写很有趣，一层套一层
     
 ```
 
-注意，Transformer 的前馈神经网络是由两个线性层中间加一个 RELU 激活函数组成的，以及前馈神经网络还加入了一个 Dropout 层来防止过拟合。Dropout 层只在训练时开启，推理/测试阶段关闭，所以许多Transformer结构示意图中不会画出该层。
+> [!NOTE]
+>
+> **关于nn.Module：**
+>
+> `nn.Module` 是 PyTorch 提供的一个基础类（Base Class）
+>
+> 我们这里让 MLP 继承 `nn.Module`，意味着 MLP 可以使用 PyTorch 提供的模型管理机制。
+>
+> 例如：
+>
+> - 自动管理模型参数。
+> - 自动识别模型中的子网络层。
+> - 支持梯度计算。
+> - 支持模型的保存和加载。
+> - 支持训练模式与评估模式的切换。
+>
+> 这就是前面学过的面向对象编程中的继承（Inheritance）
+
+> [!NOTE]
+>
+> 这里的 `: int` 和 `: float` 是 Python 的类型注解（Type Hints）。
+>
+> 表示我们期望 `dim`、`hidden_dim` 是整数，`dropout` 是浮点数。
+>
+> 它们主要用于代码可读性和静态类型检查，本身不会自动强制限制传入参数的类型。
+>
+> ```
+> super().__init__()
+> ```
+>
+> 因为 MLP 继承了 `nn.Module`，所以这里调用父类的初始化方法。
+>
+> 它会初始化 PyTorch 管理网络所需的内部机制。
+>
+> 你可以暂时理解为：**先让 PyTorch 把模型管理所需的基础设施准备好，然后我们再往里面添加网络层**
+
+> [!NOTE]
+>
+> **关于nn.Linear( )**
+>
+> self.w1和self.w2都是MLP的对象所拥有的属性(Attribute)，而不是MLP对象
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130194313319.png" alt="image-20261130194313319" style="zoom:50%;" />
+>
+> `nn.Linear()` 是 PyTorch 提供的线性变换层。
+>
+> 它的基本计算公式：
+>
+> \[ y=xW^T+b \]
+>
+> 其中：
+>
+> - \(x\)：输入向量。
+> - \(W\)：权重矩阵。
+> - \(b\)：偏置向量。
+> - \(y\)：输出向量。
+>
+> 这里设置：
+>
+> ```
+> bias=False
+> ```
+>
+> 意味着不使用偏置项
+>
+> 假设：
+>
+> \[ dim=512,\qquad hidden\_dim=2048 \]
+>
+> 那么：
+>
+> \[ x\in\mathbb{R}^{512} \]
+>
+> 第一层线性变换的结果就是：
+>
+> \[ y\in\mathbb{R}^{2048} \]
+>
+> 注意，`self.w1` 并不是单纯的权重矩阵，而是一个 **Linear 层对象**，它内部包含可训练的权重参数：
+>
+> ```
+> self.w1.weight
+> ```
+
+
+
+> [!NOTE]
+>
+> 关于Dropout：
+>
+> 假设：
+>
+> ```
+> dropout = 0.1
+> ```
+>
+> 那么在训练过程中，每个元素有 10% 的概率被随机置零。
+>
+> 例如，某次训练中：
+>
+> 原始数据：
+>
+> \[ x=[1,2,3,4,5] \]
+>
+> 经过 Dropout 后，可能变成：
+>
+> \[ x'=[1.11,0,3.33,4.44,0] \]
+>
+> 这里保留下来的元素会乘以：
+>
+> \[ \frac{1}{1-p}=\frac{1}{0.9} \]
+>
+> 这样可以保持训练时输出的期望值不变。
+>
+> 注意两个细节：
+>
+> - `model.train()`：启用 Dropout。
+> - `model.eval()`：关闭 Dropout，此时 Dropout 相当于恒等映射。
+>
+> Dropout 的主要目的是降低神经网络对部分神经元的过度依赖，帮助缓解过拟合
+
+> [!NOTE]
+>
+> 我们把前面所有计算组合起来。
+>
+> 假设：
+>
+> \[ x\in\mathbb{R}^{512} \]
+>
+> 第一层：
+>
+> \[ h_1=xW_1^T \]
+>
+> 其中：
+>
+> \[ W_1\in\mathbb{R}^{2048\times512} \]
+>
+> ReLU 激活：
+>
+> \[ h_2=\operatorname{ReLU}(h_1) \]
+>
+> 第二层：
+>
+> \[ h_3=h_2W_2^T \]
+>
+> 其中：
+>
+> \[ W_2\in\mathbb{R}^{512\times2048} \]
+>
+> 最后：
+>
+> \[ y=\operatorname{Dropout}(h_3) \]
+>
+> 因此，整个 MLP 可以表示为：
+>
+> \[ \boxed{ y=\operatorname{Dropout} \left( \operatorname{ReLU}(xW_1^T)W_2^T \right) } \]、
+
+> [!NOTE]
+>
+> 在Transformer中，MLP 通常是 Feed Forward Network（FFN），属于 Transformer Block 的组成部分
+>
+> 假设输入 Transformer 的张量为：
+>
+> \[ X\in\mathbb{R}^{B\times T\times512} \]
+>
+> 其中：
+>
+> - \(B\)：Batch Size。
+> - \(T\)：Sequence Length。
+> - 512：Embedding Dimension。
+>
+> 那么这个 MLP 的维度变化为：
+>
+> | 操作       | 张量形状                |
+> | ---------- | ----------------------- |
+> | 输入 \(X\) | \(B\times T\times512\)  |
+> | Linear 1   | \(B\times T\times2048\) |
+> | ReLU       | \(B\times T\times2048\) |
+> | Linear 2   | \(B\times T\times512\)  |
+> | Dropout    | \(B\times T\times512\)  |
+>
+> 这里还有一个很重要的知识点：
+>
+> **MLP 对每个 Token 的表示分别进行相同的前馈计算。**
+>
+> 例如，一个句子有 10 个 Token：
+>
+> \[ X=[x_1,x_2,\ldots,x_{10}] \]
+>
+> 那么每个 Token 都会经过同样的 MLP 计算：
+>
+> \[ y_i=\operatorname{MLP}(x_i) \]
+>
+> 所有 Token 共用同一套 \(W_1,W_2\) 参数。
+
+<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130164912011.png" alt="image-20261130164912011" style="zoom:67%;" />
+
+> [!NOTE]
+>
+> 为什么可以直接写 `model(x)`？
+>
+> 因为 `MLP` 继承了 `nn.Module`，PyTorch 实现了相应的 `__call__()` 机制。调用 `model(x)` 时，PyTorch 会自动调用我们定义的 `forward(x)`，同时处理相关的钩子等机制。
+
+注意，Transformer 的前馈神经网络是由**两个线性层中间加一个 RELU 激活函数**组成的，以及前馈神经网络还加入了一个 Dropout 层来防止过拟合。**Dropout 层只在训练时开启**，推理/测试阶段关闭，所以许多Transformer结构示意图中不会画出该层。
+
+> [!NOTE]
+>
+> #### 补充学习：Dropout
+>
+> Dropout是一种DL中的正则化技术
+>
+> 思想：训练神经网络时，故意让网络的一部分神经元随机失效，迫使网络学会更加稳健的特征表示
+>
+> 过拟合：在训练集上的错误率低，但是在测试集（或者是实例分布）上的错误率较高，缺乏泛化能力
+>
+> **在训练过程中，随机将神经网络中的一部分神经元输出置为零。**
+>
+> 假设某一层神经网络有 10 个神经元，输出为：
+>
+> \[ h=[1,2,3,4,5,6,7,8,9,10] \]
+>
+> 现在设置：
+>
+> \[ p=0.3 \]
+>
+> 其中 \(p\) 表示 Dropout Probability，即丢弃概率。
+>
+> 那么，每次前向传播时，每个神经元都有 30% 的概率被随机丢弃。
+>
+> 某一次可能得到：
+>
+> \[ h'=[1,0,3,4,0,6,0,8,9,10] \]
+>
+> 其中第 2、5、7 个神经元被丢弃。
+>
+> 下一次前向传播，随机丢弃的位置可能完全不同：
+>
+> \[ h''=[0,2,3,0,5,6,7,0,9,10] \]
+>
+> 可以看到：
+>
+> - 第一次前向传播，部分神经元失效。
+> - 第二次前向传播，另外一些神经元失效。
+> - 每次训练，网络面对的有效神经元组合都可能不同。
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130193250328.png" alt="image-20261130193250328" style="zoom:50%;" />
+>
+> #### 为什么随机丢弃机制的引入能够缓解过拟合？
+>
+> ##### 1. 减少神经元之间的过度依赖
+>
+> 不引入Dropout时，某些神经元可能形成**协同适应**，共同激活发挥作用并使其他神经元效果不明显
+>
+> 如果 \(h_1\) 或 \(h_2\) 在新数据中没有发挥作用，整个网络的预测可能就会受到很大影响
+>
+> 加入Dropout后，当某个神经元被随机丢弃，模型仍然需要依靠其他神经元完成预测
+>
+> 因此，模型会被迫学习**不能过度依赖某个神经元，不同神经元均应当具备一定的独立贡献，需要形成更加分散、稳健的特征表示**
+>
+> ##### 2. 相当于训练多个不同的子网络
+>
+> 假设一个神经网络有 100 个神经元。
+>
+> 每次训练时，Dropout 都会随机选择一部分神经元参与计算。
+>
+> 因此，每次前向传播实际上都对应一个不同的**子网络**（Subnetwork）。
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130193810469.png" alt="image-20261130193810469" style="zoom:50%;" />
+>
+> 从这个角度看，Dropout类似一种**集成学习**方法。
+>
+> 训练过程中，不断使用不同的子网络参与学习，但**共享同一套参数**
+>
+> 最终，整个网络的**参数**能够**适应各种不同的神经元组合**。（重点在于不同子网络同一套参数）
+>
+> #### Dropout的Pytorch实现
+>
+> 假设输入某一层的激活值为：
+>
+> \[ h=[2,4,6,8,10] \]
+>
+> 设置：
+>
+> \[ p=0.2 \]
+>
+> 也就是每个元素有 20% 的概率被丢弃。
+>
+> ##### **1. 生成随机掩码（Mask）**
+>
+> Dropout 会生成一个随机掩码：
+>
+> \[ m=[1,0,1,1,1] \]
+>
+> 其中：
+>
+> - 1：保留该神经元。
+> - 0：丢弃该神经元。
+>
+> 掩码中的每个元素可以看作一个独立的伯努利随机变量：
+>
+> \[ m_i\sim Bernoulli(1-p) \]
+>
+> 因此：
+>
+> \[ P(m_i=1)=1-p \]
+>
+> \[ P(m_i=0)=p \]
+>
+> ##### **2. 对输入进行逐元素相乘**
+>
+> 最直接的 Dropout 可以写成：
+>
+> \[ h'=h\odot m \]
+>
+> 其中 \(\odot\) 表示逐元素乘法。
+>
+> 于是：
+>
+> \[ h'=[2,0,6,8,10] \]
+>
+> 但是，PyTorch 实际使用了一种叫做 Inverted Dropout 的实现方式。
+>
+> **它还会对保留下来的神经元进行缩放。**
+>
+> 具体来说：
+>
+> \[ \boxed{ h'=\frac{h\odot m}{1-p} } \]
+>
+> 代入：
+>
+> \[ h'=\frac{[2,0,6,8,10]}{0.8} \]
+>
+> 得到：
+>
+> \[ \boxed{ h'=[2.5,0,7.5,10,12.5] } \]
+>
+> 这样的缩放能够**保证期望保持不变**。
+>
+> **训练阶段会开启缩放，测试阶段不会开**
 
 ### 2.2.3 层归一化
 
-层归一化，也就是 Layer Norm，是深度学习中经典的归一化操作。神经网络主流的归一化一般有两种，批归一化（Batch Norm）和层归一化（Layer Norm）。
+层归一化，也就是 **Layer Norm**，是深度学习中经典的**归一化操作**。相比于Batch Norm效果更好更常用。神经网络主流的归一化一般有两种，**批归一化（Batch Norm）**和**层归一化（Layer Norm）**。
 
-归一化核心是为了让不同层输入的取值范围或者分布能够比较一致。由于深度神经网络中每一层的输入都是上一层的输出，因此多层传递下，对网络中较高的层，之前的所有神经层的参数变化会导致其输入的分布发生较大的改变。也就是说，随着神经网络参数的更新，各层的输出分布是不相同的，且差异会随着网络深度的增大而增大。但是，需要预测的条件分布始终是相同的，从而也就造成了预测的误差。
+归一化核心是**为了让不同层输入的取值范围或者分布能够比较一致**。由于深度神经网络中每一层的输入都是上一层的输出，因此多层传递下，对网络中较高的层，之前的所有神经层的参数变化会导致其输入的分布发生较大的改变。也就是说，随着神经网络参数的更新，**各层的输出分布是不相同的，且差异会随着网络深度的增大而增大**。但是，**需要预测的条件分布始终是相同的**，从而也就造成了预测的误差。
 
-因此，在深度神经网络中，往往需要归一化操作，将每一层的输入都归一化成标准正态分布。批归一化是指在一个 mini-batch 上进行归一化，相当于对一个 batch 对样本拆分出来一部分，首先计算样本的均值：
+因此，在深度神经网络中，往往需要进行归一化操作，**将每一层的输入都归一化成标准正态分布**。
 
+**批归一化(Batch Norm)**是指**在一个 mini-batch 上进行归一化，相当于对一个 batch 对样本拆分出来一部分**，首先计算样本在各个维度上的**均值**：
 $$
 \mu_j = \frac{1}{m}\sum^{m}_{i=1}Z_j^{i}
 $$
 
-其中， $Z_j^{i}$ 是样本 i 在第 j 个维度上的值，m 就是 mini-batch 的大小。
+其中， $Z_j^{i}$ 是样本 $i$ 在第 $j$ 个维度上的值，$m$ 就是 mini-batch 的大小。
 
-再计算样本的方差：
+再计算样本的**方差**：
 
 $$
 \sigma^2 = \frac{1}{m}\sum^{m}_{i=1}(Z_j^i - \mu_j)^2
 $$
 
-最后，对每个样本的值减去均值再除以标准差来将这一个 mini-batch 的样本的分布转化为标准正态分布：
+最后，对每个样本的值**减去均值再除以标准差**来将这一个 mini-batch 的样本的分布转化为**标准正态分布**：
 
 $$
 \widetilde{Z_j} = \frac{Z_j - \mu_j}{\sqrt{\sigma^2 + \epsilon}}
 $$
 
-此处加上 $\epsilon$ 这一极小量是为了避免分母为0。
+此处加上 $\epsilon$ 这一极小量是为了**避免分母为0**。
 
 但是，批归一化存在一些缺陷，例如：
 
-- 当显存有限，mini-batch 较小时，Batch Norm 取的样本的均值和方差不能反映全局的统计分布信息，从而导致效果变差；
-- 对于在时间维度展开的 RNN，不同句子的同一分布大概率不同，所以 Batch Norm 的归一化会失去意义；
-- 在训练时，Batch Norm 需要保存每个 step 的统计信息（均值和方差）。在测试时，由于变长句子的特性，测试集可能出现比训练集更长的句子，所以对于后面位置的 step，是没有训练的统计量使用的；
+- 当**显存有限**，**mini-batch 较小时**，Batch Norm 取的**样本的均值和方差不能反映全局的统计分布信息**，从而导致效果变差；
+- 在训练时，Batch Norm **需要保存每个 step 的统计信息**（均值和方差）。在测试时，由于变长句子的特性，**测试集可能出现比训练集更长的句子**，所以**对于后面位置的 step**，是**没有训练的统计量使用的**；
+- 对于在时间维度展开的 RNN，**不同句子的同一分布大概率不同**，所以 Batch Norm 的归一化会失去意义；
 - 应用 Batch Norm，每个 step 都需要去保存和计算 batch 统计量，耗时又耗力
 
-因此，出现了在深度神经网络中更常用、效果更好的层归一化（Layer Norm）。相较于 Batch Norm 在每一层统计所有样本的均值和方差，Layer Norm 在每个样本上计算其所有层的均值和方差，从而使每个样本的分布达到稳定。Layer Norm 的归一化方式其实和 Batch Norm 是完全一样的，只是统计统计量的维度不同。
+因此，出现了在深度神经网络中**更常用、效果更好的层归一化（Layer Norm）**。相较于 Batch Norm **在每一层统计所有样本**的均值和方差，Layer Norm **在每个样本上计算其所有层**的均值和方差，从而使每个样本的分布达到稳定。Layer Norm 的归一化方式其实和 Batch Norm 是完全一样的，只是统计统计量的维度不同。
+
+> [!NOTE]
+>
+> **Batch Norm和Layer Norm计算统计量的维度不同：**
+>
+> Batch Norm在每一层统计所有样本的均值和方差
+>
+> Layer Norm对每个样本统计其所有层的均值和方差
 
 基于上述进行归一化的公式，我们可以简单地实现一个 Layer Norm 层：
 
 ```python
 class LayerNorm(nn.Module):
     ''' Layer Norm 层'''
-    def __init__(self, features, eps=1e-6):
+    def __init__(self, features, eps=1e-6):   #features为特征维数
         super().__init__()
-        # 线性矩阵做映射
-        self.a_2 = nn.Parameter(torch.ones(features))
-        self.b_2 = nn.Parameter(torch.zeros(features))
+        #两个向量做逐元素缩放和偏移 （定义属性：缩放参数a_2=γ，以及偏移参数b_2=β）
+        #这两个参数允许神经网络在标准化之后，进一步学习适合当前任务的数值尺度和偏移量
+        #nn.Parameter()将张量包装成一个可训练参数，Pytorch在训练中通过反向传播对其进行更新
+        self.a_2 = nn.Parameter(torch.ones(features))  #创建一个长度为features的全1向量
+        self.b_2 = nn.Parameter(torch.zeros(features)) #创建一个长度为features的全0向量
         self.eps = eps
+       
 	
     def forward(self, x):
         # 在统计每个样本所有维度的值，求均值和方差
-        mean = x.mean(-1, keepdim=True) # mean: [bsz, max_len, 1]
+        mean = x.mean(-1, keepdim=True) # mean: [bsz, max_len, 1]=[BatchSize B, Sequence Length T, Hidden Dimension H]
+        # -1：表示沿着最后一个维度计算均值.这里表示沿512维特征维度计算均值
+        # Layer Norm是对每个Token自己的特征维度进行归一化
+        # keepdim=True：计算之后保留原来的维度位置，只是将该维度大小变为 1
+        
+        #方差衡量数据围绕均值的离散程度，开平方得标准差
+        #注意，标准 LayerNorm 使用的是总体方差，这里用的却是样本方差
+        #改代码的话，var=x.var(-1, keepdim=True, correction=0)
         std = x.std(-1, keepdim=True) # std: [bsz, max_len, 1]
+        
+        # 标准化并进行可学习的缩放和偏移
         # 注意这里也在最后一个维度发生了广播
         return self.a_2 * (x - mean) / (std + self.eps) + self.b_2
 ```
-注意，在我们上文实现的 Layer Norm 层中，有两个线性矩阵进行映射。
+<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130114512074.png" alt="image-20261130114512074" style="zoom:50%;" />
+
+**关于广播(Broadcasting):**
+
+**两个张量的维度满足广播规则时，PyTorch 会自动扩展维度，使它们能够进行逐元素运算**
+
+前面我们计算得到：
+
+\[ x\in\mathbb{R}^{32\times128\times512} \]
+
+但是：
+
+\[ mean\in\mathbb{R}^{32\times128\times1} \]
+
+而：
+
+\[ a_2,b_2\in\mathbb{R}^{512} \]
+
+为什么下面的运算可以直接进行？
+
+```
+self.a_2 * (x - mean) / (std + self.eps) + self.b_2
+```
+
+因为 PyTorch 支持广播机制（Broadcasting）。
+
+<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130114838110.png" alt="image-20261130114838110" style="zoom:50%;" />
+
+<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130114915046.png" alt="image-20261130114915046" style="zoom:50%;" />
+
+注意，在我们上文实现的 Layer Norm 层中，有**两个线性矩阵进行映射**。
 
 ### 2.2.4 残差连接
 
-由于 Transformer 模型结构较复杂、层数较深，​为了避免模型退化，Transformer 采用了残差连接的思想来连接每一个子层。残差连接，即下一层的输入不仅是上一层的输出，还包括上一层的输入。残差连接允许最底层信息直接传到最高层，让高层专注于残差的学习。
+> [!NOTE]
+>
+> 随着神经网络深度增加，模型训练可能出现**退化问题**。
+>
+> 假设我们构建一个很深的神经网络：
+>
+> \[ x_0\rightarrow F_1\rightarrow F_2 \rightarrow F_3\rightarrow\cdots\rightarrow F_N \]
+>
+> 普通网络中，每一层都必须在上一层输出的基础上继续学习。
+>
+> **残差连接的思路**是：
+>
+> 既然直接学习完整的映射 \(H(x)\) 比较困难，那么我们可以**让网络学习一个残差**：
+>
+> \[ F(x)=H(x)-x \]
+>
+> 因此：
+>
+> \[ \boxed{H(x)=x+F(x)} \]
+>
+> 这里有一个很有意思的性质。
+>
+> 假设某个网络层不需要对输入进行任何改变，那么：
+>
+> \[ F(x)=0 \]
+>
+> 此时：
+>
+> \[ H(x)=x \]
+>
+> 网络可以直接保留输入信息，不必强迫每一层都重新学习一个复杂的映射。
+>
+> 这就是残差连接的基本思想。
+>
+> 残差连接还有一个非常重要的作用：**改善深层网络中的梯度传播。**
+>
+> 我们考虑：
+>
+> \[ y=x+F(x) \]
+>
+> 对 \(x\) 求导：
+>
+> \[ \frac{\partial y}{\partial x} = 1+\frac{\partial F(x)}{\partial x} \]
+>
+> 对于向量和矩阵，严格来说这里的 1 对应单位矩阵 \(I\)。
+>
+> 因此：
+>
+> \[ \boxed{ \frac{\partial y}{\partial x} = I+J_F } \]
+>
+> 其中 \(J_F\) 是函数 \(F\) 的 Jacobian 矩阵。
+>
+> 关键在于：梯度传播中多出了一条恒等映射路径 \(I\)。
+>
+> 即使变换分支的梯度比较小，原始输入的直接传递路径仍然能够提供梯度。
+>
+> 这有助于缓解深层网络的梯度消失问题，使深层网络更容易训练。
 
-例如，在 Encoder 中，在第一个子层，输入会先进行层归一化（Layer Norm），然后进入多头自注意力层，其输出会与原输入相加。在第二个子层也是一样。即：
+由于 Transformer 模型结构较复杂、层数较深，**​为了避免模型退化**，Transformer **采用了残差连接的思想来连接每一个子层**。残差连接，即**下一层的输入不仅是上一层的输出，还包括上一层的输入**。
+
+> [!NOTE]
+>
+> 残差连接引入后的结构：
+>
+> \[ \boxed{y=x+F(x)} \]
+>
+> 也就是说，网络层的输出由两部分组成：
+>
+> - > [!NOTE]
+>   >
+>   > 原始输入 \(x\)：直接传递过来。
+>
+> - 网络变换结果 \(F(x)\)：经过神经网络计算得到。
+
+注意：残差连接使用的是**逐元素相加（Element-wise Addition）**，不是 Concatenation（拼接）。
+
+残差连接允许最底层信息直接传到最高层，让高层专注于残差的学习。
+
+> [!NOTE]
+>
+> 没看懂上边这句
+
+例如，在 Encoder 中，在第一个**子层**，输入会先进行**层归一化（Layer Norm）**，**然后进入多头自注意力层，其输出会与原输入相加**。在第二个子层也是一样。即：
 
 $$
 x = x + MultiHeadSelfAttention(LayerNorm(x))
@@ -786,7 +1255,7 @@ $$
 output = x + FNN(LayerNorm(x))
 $$
 
-我们在代码实现中，通过在层的 forward 计算中加上原值来实现残差连接：
+我们在代码实现中，**通过在层的 forward 计算中加上原值来实现残差连接**：
 
 ```python
 # 注意力计算
@@ -795,7 +1264,96 @@ h = x + self.attention.forward(self.attention_norm(x))
 out = h + self.feed_forward.forward(self.fnn_norm(h))
 ```
 
-在上文代码中，self.attention_norm 和 self.fnn_norm 都是 LayerNorm 层，self.attn 是注意力层，而 self.feed_forward 是前馈神经网络。
+> [!NOTE]
+>
+> 解读：
+>
+> #### 第一行：Residual Connection+Attention
+>
+> ```python
+> h = x + self.attention.forward(self.attention_norm(x))   #这块self.attention_norm其实输入应该是x,x,x
+> ```
+>
+> 我们拆开来看。
+>
+> **第一步：LayerNorm**
+>
+> ```
+> self.attention_norm(x)
+> ```
+>
+> 对输入 \(x\) 进行层归一化。
+>
+> 记为：
+>
+> \[ \widetilde{x}=LayerNorm(x) \]
+>
+> 这里 LayerNorm 不会改变张量形状。
+>
+> **第二步：Multi-Head Self-Attention**
+>
+> ```
+> self.attention.forward(...)
+> ```
+>
+> 将归一化后的输入**送入多头自注意力层**。
+>
+> \[ A=MHA(\widetilde{x}) \]
+>
+> 它的作用是**让不同 Token 之间进行信息交互**。
+>
+> **第三步：残差相加**
+>
+> ```
+> h = x + ...
+> ```
+>
+> 最终：
+>
+> \[ \boxed{ h=x+MHA(LayerNorm(x)) } \]
+>
+> 注意，这里加的是原始输入 \(x\)，不是归一化后的 \(\widetilde{x}\)。
+>
+> 这意味着原始信息可以通过残差路径直接传递。
+>
+> #### **第二行：FNN + Residual Connection**
+>
+> ```
+> out = h + self.feed_forward.forward(self.fnn_norm(h))
+> ```
+>
+> 逻辑与第一行完全类似。
+>
+> **第一步：LayerNorm**
+>
+> \[ \widetilde{h}=LayerNorm(h) \]
+>
+> **第二步：前馈神经网络**
+>
+> \[ F=FNN(\widetilde{h}) \]
+>
+> 这里就是我们刚刚学习的 2.2.2 节中的 MLP。
+>
+> **第三步：残差相加**
+>
+> \[ \boxed{ out=h+FNN(LayerNorm(h)) } \]
+>
+> 最终得到 Encoder Layer 的输出。
+>
+> #### 用数学表达整个过程：
+>
+> \[ \begin{aligned} h &=x+MHA(LN(x))\\ out&=h+FNN(LN(h)) \end{aligned} \]
+>
+> 你可以发现，Encoder Layer 中实际上存在两次残差连接：
+>
+> - 第一次：Attention 的输出与输入 \(x\) 相加。
+> - 第二次：FNN 的输出与中间结果 \(h\) 相加。
+>
+> 此处先对输入进行Layer Norm，再将其进行Attention/FNN计算后的结果进行残差连接，称为Pre-LN (Pre-Layer Normalization)
+>
+> 这种结构称为 **Pre-LN（Pre-Layer Normalization）**
+
+在上文代码中，self.attention_norm 和 self.fnn_norm 都是 LayerNorm 层，self.attention 是注意力层，而 self.feed_forward 是前馈神经网络。
 
 ### 2.2.5 Encoder
 
