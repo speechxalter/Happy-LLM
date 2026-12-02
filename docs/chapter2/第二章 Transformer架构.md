@@ -577,7 +577,7 @@ class MultiHeadAttention(nn.Module):    #nn.Module：PyTorch 中所有神经网�
         #: torch.Tensor是类型注解
 #1. 获取输入张量的维度
         # 获取批次大小和序列长度，[batch_size, seq_len, dim]
-        bsz, seqlen, _ = q.shape   
+        bsz, seqlen, _ = q.shape   #这里要改，因为后面Cross-Attention中，Q和K, V各维度并不完全相同
         #例如q.shape=(2,10,512)，bsz=2, seqlen=10，即批次大小为2，序列长度为10，隐藏层维度为512
 
 #2. 计算QKV
@@ -1344,7 +1344,7 @@ out = h + self.feed_forward.forward(self.fnn_norm(h))
 >
 > \[ \begin{aligned} h &=x+MHA(LN(x))\\ out&=h+FNN(LN(h)) \end{aligned} \]
 >
-> 你可以发现，Encoder Layer 中实际上存在两次残差连接：
+> 你可以发现，**Encoder Layer** 中实际上存在两次残差连接：
 >
 > - 第一次：Attention 的输出与输入 \(x\) 相加。
 > - 第二次：FNN 的输出与中间结果 \(h\) 相加。
@@ -1355,34 +1355,104 @@ out = h + self.feed_forward.forward(self.fnn_norm(h))
 
 在上文代码中，self.attention_norm 和 self.fnn_norm 都是 LayerNorm 层，self.attention 是注意力层，而 self.feed_forward 是前馈神经网络。
 
+
+
 ### 2.2.5 Encoder
 
+> [!NOTE]
+>
+> #### 关键问题：Encoder的输入和输出是什么？
+>
+> **Encoder将原始输入转化为包含上下文信息的语义表示**
+>
+> 这也是理解 Encoder 作用的关键。
+>
+> 假设输入序列为：
+>
+> > I love machine learning.
+>
+> 经过 **Tokenizer** 和 **Embedding** 等处理后，会形成一个矩阵：
+>
+> \[ X_0\in\mathbb{R}^{4\times d} \]
+>
+> 这里暂时忽略 Batch 维度。
+>
+> 经过 Encoder：
+>
+> \[ X_0\rightarrow X_1\rightarrow\cdots\rightarrow X_N \]
+>
+> 最终：
+>
+> \[ Z=Encoder(X_0) \]
+>
+> 其中：
+>
+> \[ Z\in\mathbb{R}^{4\times d} \]
+>
+> 注意，Encoder 的输出仍然是一个向量序列，并没有直接生成翻译结果。
+>
+> 它的作用是将**原始输入转换成包含上下文信息的语义表示**。
+>
+> 例如，原来的 `bank` 这个词可能具有多种含义。**经过 Self-Attention 后，其表示可以结合周围的 Token，形成更加具体的上下文表示。**
+>
+> 这些编码结果会在后面的 **Decoder** 中继续使用。
 
-在实现上述组件之后，我们可以搭建起 Transformer 的 Encoder。Encoder 由 N 个 Encoder Layer 组成，每一个 Encoder Layer 包括一个注意力层和一个前馈神经网络。因此，我们可以首先实现一个 Encoder Layer：
+$N × \text{Encoder Layer} →\text{Encoder}$
+
+<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130210218429.png" alt="image-20261130210218429" style="zoom:50%;" />
+
+
+在实现上述组件之后，我们可以搭建起 Transformer 的 Encoder。**Encoder 由 N 个 Encoder Layer 组成**，**每一个 Encoder Layer 包括一个注意力层和一个前馈神经网络**。因此，我们可以首先实现一个 Encoder Layer：
 
 ```python
 class EncoderLayer(nn.Module):
   '''Encoder层'''
-    def __init__(self, args):
+    def __init__(self, args):   #注意，此处args是一个Python配置对象(ModelArgs实例)，即一个集中存放模型超参数的对象，而不是结构体数组
         super().__init__()
         # 一个 Layer 中有两个 LayerNorm，分别在 Attention 之前和 MLP 之前
-        self.attention_norm = LayerNorm(args.n_embd)
-        # Encoder 不需要掩码，传入 is_causal=False
+        self.attention_norm = LayerNorm(args.n_embd)   #此处n_embd用于指定LayerNorm的特征维度
+        # Encoder不需要掩码(因为使用双向 Self-Attention，不需要屏蔽未来 Token)，传入 is_causal=False
         self.attention = MultiHeadAttention(args, is_causal=False)
         self.fnn_norm = LayerNorm(args.n_embd)
-        self.feed_forward = MLP(args.dim, args.dim, args.dropout)
+        self.feed_forward = MLP(args.dim, args.dim, args.dropout)   #这里是个类，MLP类里面有.forward方法：def forward(self, x): return self.dropout(self.w2(F.relu(self.w1(x))))
 
     def forward(self, x):
         # Layer Norm
         norm_x = self.attention_norm(x)
-        # 自注意力
+        # 自注意力（第一次残差连接）
         h = x + self.attention.forward(norm_x, norm_x, norm_x)
         # 经过前馈神经网络
         out = h + self.feed_forward.forward(self.fnn_norm(h))
         return out
 ```
 
-然后我们搭建一个 Encoder，由 N 个 Encoder Layer 组成，在最后会加入一个 Layer Norm 实现规范化：
+> [!NOTE]
+>
+> #### 关于args
+>
+> 例如，可以把它想象成：
+>
+> ```Python
+> class ModelArgs:
+>     def __init__(self):
+>         self.n_embd = 512
+>         self.dim = 512
+>         self.dropout = 0.1
+>         self.n_heads = 8
+>         self.n_layer = 6
+> ```
+>
+> 于是：
+>
+> ```python
+> args.n_embd   # 访问 n_embd 属性，得到 512
+> args.dim      # 访问 dim 属性，得到 512
+> args.dropout  # 访问 dropout 属性，得到 0.1
+> ```
+>
+> 这里的 `.` 是 Python 的**对象属性访问符号**。
+
+然后我们搭建一个 Encoder，**由 N 个 Encoder Layer 组成**，在**最后会加入一个 Layer Norm 实现规范化**：
 
 ```python
 class Encoder(nn.Module):
@@ -1391,20 +1461,220 @@ class Encoder(nn.Module):
         super(Encoder, self).__init__() 
         # 一个 Encoder 由 N 个 Encoder Layer 组成
         self.layers = nn.ModuleList([EncoderLayer(args) for _ in range(args.n_layer)])
-        self.norm = LayerNorm(args.n_embd)
+        #循环执行args.n_layer次，创建对应个数的EncoderLayer
+        self.norm = LayerNorm(args.n_embd)  #这个LayerNorm定义在整个Encoder模块中，负责对经过所有EncoderLayer处理后的结果进行最后一次归一化
 
-    def forward(self, x):
+    def forward(self, x):      #依次通过N层
         "分别通过 N 层 Encoder Layer"
-        for layer in self.layers:
+        for layer in self.layers:    #刚才创建的self.layers
             x = layer(x)
-        return self.norm(x)
+        return self.norm(x)     #最后一次LayerNorm
 ```
 
-通过 Encoder 的输出，就是输入编码之后的结果。
+> [!NOTE]
+>
+> **为什么要使用** `nn.ModuleList`**，而不是普通 Python List？**
+>
+> 因为 `ModuleList` 能够让 PyTorch 正确识别和管理其中的子模块。
+>
+> 例如：
+>
+> - 自动注册子模块中的可训练参数。
+> - 支持 `model.parameters()` 获取这些参数。
+> - 支持模型保存和加载。
+> - 支持 `.to(device)` 等设备迁移操作。
+>
+> 另外，这六个 EncoderLayer 是分别创建的，因此它们的参数是独立的，并不共享权重
+>
+> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130220108072.png" alt="image-20261130220108072" style="zoom:67%;" />通过 Encoder 的输出，就是输入进行编码之后的结果。
+
+> [!NOTE]
+>
+> #### for: x=layer(x)
+>
+> 这里就是依次执行刚才定义的多个 EncoderLayer。
+>
+> 假设：
+>
+> \[ X_0\rightarrow EncoderLayer_1 \]
+>
+> 得到：
+>
+> \[ X_1=EncoderLayer_1(X_0) \]
+>
+> 继续：
+>
+> \[ X_2=EncoderLayer_2(X_1) \]
+>
+> 以此类推：
+>
+> \[ X_N=EncoderLayer_N(X_{N-1}) \]
+>
+> 最后：
+>
+> ```
+> return self.norm(x)
+> ```
+>
+> 得到：
+>
+> \[ \boxed{ EncoderOutput=LayerNorm(X_N) } \]
 
 ### 2.2.6 Decoder
 
-类似的，我们也可以先搭建 Decoder Layer，再将 N 个 Decoder Layer 组装为 Decoder。但是和 Encoder 不同的是，Decoder 由两个注意力层和一个前馈神经网络组成。第一个注意力层是一个掩码自注意力层，即使用 Mask 的注意力计算，保证每一个 token 只能使用该 token 之前的注意力分数；第二个注意力层是一个多头注意力层，该层将使用第一个注意力层的输出作为 query，使用 Encoder 的输出作为 key 和 value，来计算注意力分数。最后，再经过前馈神经网络：
+类似的，我们也可以先搭建 **Decoder Layer**，再将 N 个 Decoder Layer 组装为 Decoder。但是和 Encoder 不同的是，Decoder 由**两个注意力层和一个前馈神经网络**组成。第一个注意力层是一个**掩码自注意力层**，即使用 Mask 的注意力计算，**保证每一个 token 只能使用该 token 之前及对于自身的注意力分数**；
+
+> [!NOTE]
+>
+> 我们引入一个上三角掩码：
+>
+> \[ M= \begin{bmatrix} 0&-\infty&-\infty&-\infty\\ 0&0&-\infty&-\infty\\ 0&0&0&-\infty\\ 0&0&0&0 \end{bmatrix} \]
+>
+> 将其加到注意力分数矩阵：
+>
+> \[ S'=S+M \]
+>
+> 然后进行 Softmax：
+>
+> \[ Attention(Q,K,V) = Softmax\left( \frac{QK^T}{\sqrt{d_k}}+M \right)V \]
+>
+> 由于：
+>
+> \[ e^{-\infty}=0 \]
+>
+> 被 Mask 的位置经过 Softmax 后，注意力权重就变成了 0
+
+第二个注意力层是一个**多头注意力层**，**该层将使用第一个注意力层的输出作为 query，使用 Encoder 的输出作为 key 和 value，来计算注意力分数**。
+
+> [!NOTE]
+>
+> #### **为什么需要 Cross-Attention？**
+>
+> 我们先回到机器翻译任务。
+>
+> Encoder 接收：
+>
+> ```
+> 今天天气真好
+> ```
+>
+> 经过多层 EncoderLayer，得到编码结果：
+>
+> \[ Z=Encoder(X) \]
+>
+> 假设：
+>
+> \[ Z\in\mathbb{R}^{T_s\times d} \]
+>
+> 这里 \(T_s\) 是源序列长度。
+>
+> Decoder 则负责生成：
+>
+> ```
+> Today is a good day.
+> ```
+>
+> **在生成每一个英文 Token 时，Decoder 都需要参考 Encoder 对中文输入的理解**。
+>
+> 因此，我们需要让 Decoder 能够直接访问 Encoder 的输出
+>
+> 在普通 Self-Attention 中：
+>
+> \[ Q=XW_Q,\quad K=XW_K,\quad V=XW_V \]
+>
+> Q、K、V 都来自同一个输入序列。
+>
+> 而在 Cross-Attention 中：
+>
+> \[ \boxed{ Q=X_DW_Q } \]
+>
+> \[ \boxed{ K=ZW_K } \]
+>
+> \[ \boxed{ V=ZW_V } \]
+>
+> 其中：
+>
+> - \(X_D\)：Decoder 当前的隐藏状态。
+> - \(Z\)：Encoder 的最终输出。
+
+> [!NOTE]
+>
+> #### Q, K, V 的来源
+>
+> | Attention 类型                | Q       | K       | V       |
+> | ----------------------------- | ------- | ------- | ------- |
+> | Encoder Self-Attention        | Encoder | Encoder | Encoder |
+> | Decoder Masked Self-Attention | Decoder | Decoder | Decoder |
+> | Decoder Cross-Attention       | Decoder | Encoder | Encoder |
+
+> [!NOTE]
+>
+> #### **从张量维度理解 Cross-Attention**（目前还没看懂）
+>
+> 我们用一个具体例子。
+>
+> 假设：
+>
+> - Encoder 输入序列长度：\(T_s=8\)
+> - Decoder 输入序列长度：\(T_t=5\)
+> - 模型维度：\(d=512\)
+> - Attention Head 数量：\(H=8\)
+> - 每个 Head 维度：\(d_h=64\)
+>
+> 那么：
+>
+> \[ Z\in\mathbb{R}^{B\times8\times512} \]
+>
+> \[ X_D\in\mathbb{R}^{B\times5\times512} \]
+>
+> 经过线性变换、拆分多头后：
+>
+> | 张量 | Shape          |
+> | ---- | -------------- |
+> | Q    | \((B,8,5,64)\) |
+> | K    | \((B,8,8,64)\) |
+> | V    | \((B,8,8,64)\) |
+>
+> 注意力分数：
+>
+> \[ QK^T \]
+>
+> 对应的矩阵维度：
+>
+> \[ (B,8,5,64) \times (B,8,64,8) \]
+>
+> 得到：
+>
+> \[ \boxed{(B,8,5,8)} \]
+>
+> 这里出现了一个很有意思的现象：
+>
+> **Cross-Attention 的注意力分数矩阵不再是方阵。**
+>
+> 它的两个序列维度分别是：
+>
+> - 5：Decoder 的目标序列长度。
+> - 8：Encoder 的源序列长度。
+>
+> 这意味着 Decoder 中的每个 Token，都可以对 Encoder 的全部 8 个 Token 计算注意力权重。
+>
+> 最终与 V 相乘：
+>
+> \[ (B,8,5,8)\times(B,8,8,64) \]
+>
+> 得到：
+>
+> \[ (B,8,5,64) \]
+>
+> 合并多头后：
+>
+> \[ \boxed{Output\in\mathbb{R}^{B\times5\times512}} \]
+>
+> 你会发现，Cross-Attention 的输出长度仍然是 Decoder 的长度。
+>
+> 这是因为 Q 来自 Decoder，输出的每一个位置都对应一个 Decoder Token。
+
+最后，再经过**前馈神经网络**：
 
 ```python
 class DecoderLayer(nn.Module):
@@ -1416,22 +1686,22 @@ class DecoderLayer(nn.Module):
         # Decoder 的第一个部分是 Mask Attention，传入 is_causal=True
         self.mask_attention = MultiHeadAttention(args, is_causal=True)
         self.attention_norm_2 = LayerNorm(args.n_embd)
-        # Decoder 的第二个部分是 类似于 Encoder 的 Attention，传入 is_causal=False
+        # Decoder 的第二个部分Cross-Attention（交叉注意力），传入 is_causal=False，因为Encoder的输出是完整的源序列表示，Decoder可以访问该序列的所有位置
         self.attention = MultiHeadAttention(args, is_causal=False)
         self.ffn_norm = LayerNorm(args.n_embd)
         # 第三个部分是 MLP
-        self.feed_forward = MLP(args.dim, args.dim, args.dropout)
+        self.feed_forward = MLP(args.dim, args.dim, args.dropout)   #这里赋值的是MLP类
 
     def forward(self, x, enc_out):
         # Layer Norm
-        norm_x = self.attention_norm_1(x)
+        norm_x = self.attention_norm_1(x)   
         # 掩码自注意力
-        x = x + self.mask_attention.forward(norm_x, norm_x, norm_x)
-        # 多头注意力
+        x = x + self.mask_attention.forward(norm_x, norm_x, norm_x)  #残差连接
+        # 多头注意力（交叉注意力）
         norm_x = self.attention_norm_2(x)
-        h = x + self.attention.forward(norm_x, enc_out, enc_out)
+        h = x + self.attention.forward(norm_x, enc_out, enc_out)  #残差连接
         # 经过前馈神经网络
-        out = h + self.feed_forward.forward(self.ffn_norm(h))
+        out = h + self.feed_forward.forward(self.ffn_norm(h))  #残差连接
         return out
 ```
 
@@ -1444,16 +1714,101 @@ class Decoder(nn.Module):
         super(Decoder, self).__init__() 
         # 一个 Decoder 由 N 个 Decoder Layer 组成
         self.layers = nn.ModuleList([DecoderLayer(args) for _ in range(args.n_layer)])
-        self.norm = LayerNorm(args.n_embd)
+        self.norm = LayerNorm(args.n_embd)    #这个LayerNorm定义在整个Decoder模块中，负责对经过所有EncoderLayer处理后的结果进行最后一次归一化
 
-    def forward(self, x, enc_out):
+    def forward(self, x, enc_out):   #和Encoder相比，每个DecoderLayer接收两个输入，一个是Encoder的输出，一个是上一个DecoderLayer的输出
         "Pass the input (and mask) through each layer in turn."
         for layer in self.layers:
             x = layer(x, enc_out)
-        return self.norm(x)
+        return self.norm(x)           #最后的一个层归一化
 ```
 
 完成上述 Encoder、Decoder 的搭建，就完成了 Transformer 的核心部分，接下来将 Encoder、Decoder 拼接起来再加入 Embedding 层就可以搭建出完整的 Transformer 模型啦。
+
+> [!NOTE]
+>
+> 有点不太理解，**为什么一个Class内部先定义Attribute后，这个属性能够直接被同类下的Method使用**？
+>
+> 比如：
+>
+> ```python
+> class DecoderLayer(nn.Module):
+>   '''解码层'''
+>     def __init__(self, args):
+>         super().__init__()
+>         self.attention_norm_1 = LayerNorm(args.n_embd)
+>         
+>     def forward(self, x, enc_out):
+>         norm_x = self.attention_norm_1(x) 
+> ```
+>
+> 1
+
+> [!NOTE]
+>
+> #### **一个值得注意的实现问题：当前 Attention 代码存在维度限制**
+>
+> 这里我对照了你 fork 中 2.1.6 的 `MultiHeadAttention.forward()`，发现一个比较重要的问题。
+>
+> 你之前的代码是：
+>
+> ```python
+> bsz, seqlen, _ = q.shape
+> 
+> xq = self.wq(q)
+> xk = self.wk(k)
+> xv = self.wv(v)
+> 
+> xq = xq.view(bsz, seqlen, self.n_heads, self.head_dim)
+> xk = xk.view(bsz, seqlen, self.n_heads, self.head_dim)
+> xv = xv.view(bsz, seqlen, self.n_heads, self.head_dim)
+> ```
+>
+> 问题出在这里：
+>
+> ```
+> bsz, seqlen, _ = q.shape
+> ```
+>
+> 它只获取了 Q 的序列长度，却把同一个 `seqlen` 用于 Q、K、V 的维度变换。
+>
+> 但 Cross-Attention 中：
+>
+> \[ Q\in\mathbb{R}^{B\times T_t\times d} \]
+>
+> \[ K,V\in\mathbb{R}^{B\times T_s\times d} \]
+>
+> 一般情况下：
+>
+> \[ T_t\neq T_s \]
+>
+> 因此，原代码在源序列长度与目标序列长度不相等时，可能直接出现 `view` 维度错误。
+>
+> 建议改成：
+>
+> ```python
+> bsz, q_len, _ = q.shape
+> _, k_len, _ = k.shape
+> _, v_len, _ = v.shape
+> 
+> xq = self.wq(q).view(
+>     bsz, q_len, self.n_heads, self.head_dim
+> )
+> 
+> xk = self.wk(k).view(
+>     bsz, k_len, self.n_heads, self.head_dim
+> )
+> 
+> xv = self.wv(v).view(
+>     bsz, v_len, self.n_heads, self.head_dim
+> )
+> 
+> xq = xq.transpose(1, 2)
+> xk = xk.transpose(1, 2)
+> xv = xv.transpose(1, 2)
+> ```
+>
+> 后面的注意力计算也需要相应调整，最终合并多头时使用 `q_len`
 
 ## 2.3 搭建一个 Transformer
 
