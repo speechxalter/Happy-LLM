@@ -93,7 +93,7 @@ $$
 
 **假设 $q,k,v$ 维度分别为：**
 
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120211941298.png" alt="image-20261120211941298" style="zoom:50%;" />
+<img src="../images/2-figures/image-20261120211941298.png" alt="image-20261120211941298" style="zoom:50%;" />
 
 那么，我们就可以用点积来计算词之间的相似度。假设我们的 Query 为“fruit”，对应的词向量为 $q$ ；我们的 Key 对应的词向量为 $k = [k_{apple};k_{banana};k_{chair}]$ ,则我们可以计算 Query 和每一个键的相似程度：
 
@@ -110,6 +110,7 @@ $$
 这样，得到的向量就能够反映 Query 和每一个 Key 的相似程度，同时又相加权重为 1，也就是我们的**注意力分数**了。最后，我们再将得到的**注意力分数和值向量做对应乘积**即可。根据上述过程，我们就可以得到注意力机制计算的基本公式：
 
 （形状：$1×d_k×d_k×n×n×d_v=1×d_v$）
+
 $$
 attention(Q,K,V) = softmax(qK^T)v
 $$
@@ -134,15 +135,15 @@ $$
 >
 > **概括：因为除以$\sqrt{d_k}$，能够使缩放后的点积具有与维度无关的方差。**
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120213256842.png" alt="image-20261120213256842" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261120213256842.png" alt="image-20261120213256842" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120213334974.png" alt="image-20261120213334974" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261120213334974.png" alt="image-20261120213334974" style="zoom:50%;" />
 >
 > 输入幅度较大时，Softmax 的输出越来越接近一个 One-Hot 向量。
 >
 > 这就是所谓的 Softmax 饱和现象
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120213505249.png" alt="image-20261120213505249" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261120213505249.png" alt="image-20261120213505249" style="zoom:50%;" />
 
 ### 2.1.3 注意力机制的实现
 
@@ -180,7 +181,7 @@ def attention(query, key, value, dropout=None):   #dropout=none表示调用函�
 >
 > #### Tensor.size( )
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120214938046.png" alt="image-20261120214938046" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261120214938046.png" alt="image-20261120214938046" style="zoom:50%;" />
 >
 > 我们执行：
 >
@@ -196,9 +197,9 @@ def attention(query, key, value, dropout=None):   #dropout=none表示调用函�
 >
 > 也就是说，`size()` 用于获取 Tensor 的形状（Shape）。
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120215038168.png" alt="image-20261120215038168" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261120215038168.png" alt="image-20261120215038168" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120215100834.png" alt="image-20261120215100834" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261120215100834.png" alt="image-20261120215100834" style="zoom:50%;" />
 >
 > #### key.transpose（-2, -1）
 >
@@ -206,9 +207,9 @@ def attention(query, key, value, dropout=None):   #dropout=none表示调用函�
 >
 > 例如：
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120215244770.png" alt="image-20261120215244770" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261120215244770.png" alt="image-20261120215244770" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120215306098.png" alt="image-20261120215306098" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261120215306098.png" alt="image-20261120215306098" style="zoom:50%;" />
 >
 > key.transpose是交换Key的最后两个维度
 >
@@ -218,7 +219,7 @@ def attention(query, key, value, dropout=None):   #dropout=none表示调用函�
 >
 > #### Softmax：softmax()
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261120215558831.png" alt="image-20261120215558831" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261120215558831.png" alt="image-20261120215558831" style="zoom:50%;" />
 >
 > **第一维度为列，第二维度为行**
 >
@@ -278,7 +279,9 @@ attention(x, x, x)
 >
 > 先看输入数据的维度：
 >
-> \[ X\in\mathbb{R}^{B\times L\times H} \]
+> $$
+> X\in\mathbb{R}^{B\times L\times H}
+> $$
 >
 > 其中：
 >
@@ -288,7 +291,9 @@ attention(x, x, x)
 >
 > 假设：
 >
-> \[ X\in\mathbb{R}^{2\times4\times768} \]
+> $$
+> X\in\mathbb{R}^{2\times4\times768}
+> $$
 >
 > 这意味着：
 >
@@ -300,13 +305,17 @@ attention(x, x, x)
 >
 > 对于每个样本，注意力分数矩阵的维度都是：
 >
-> \[ QK^T\in\mathbb{R}^{4\times4} \]
+> $$
+> QK^T\in\mathbb{R}^{4\times4}
+> $$
 >
 > 因此，整个 Batch 的注意力分数矩阵维度是：
 >
-> \[ QK^T\in\mathbb{R}^{2\times4\times4} \]
+> $$
+> QK^T\in\mathbb{R}^{2\times4\times4}
+> $$
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123170938578.png" alt="image-20261123170938578" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123170938578.png" alt="image-20261123170938578" style="zoom:50%;" />
 
 在具体实现中，我们通过以下代码生成 Mask 矩阵：
 
@@ -324,7 +333,7 @@ mask = torch.triu(mask, diagonal=1)    #diagonal=1 表示从主对角线往上�
 >
 > 代码解读
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123171933811.png" alt="image-20261123171933811" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123171933811.png" alt="image-20261123171933811" style="zoom:50%;" />
 
 在注意力计算时，我们会将计算得到的注意力分数与这个掩码做和，再进行 Softmax 操作：
 
@@ -344,15 +353,15 @@ scores = F.softmax(scores.float(), dim=-1).type_as(xq)
 >
 > 代码解读：
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123172031291.png" alt="image-20261123172031291" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123172031291.png" alt="image-20261123172031291" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123172159310.png" alt="image-20261123172159310" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123172159310.png" alt="image-20261123172159310" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123172230986.png" alt="image-20261123172230986" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123172230986.png" alt="image-20261123172230986" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123172254371.png" alt="image-20261123172254371" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123172254371.png" alt="image-20261123172254371" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123172308352.png" alt="image-20261123172308352" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123172308352.png" alt="image-20261123172308352" style="zoom:50%;" />
 
 ### 2.1.6 多头注意力
 
@@ -395,11 +404,15 @@ scores = F.softmax(scores.float(), dim=-1).type_as(xq)
 >
 > 其核心计算公式为：
 >
-> \[ Attention(Q,K,V) = Softmax\left( \frac{QK^T}{\sqrt{d_k}} \right)V \]
+> $$
+> Attention(Q,K,V) = Softmax\left( \frac{QK^T}{\sqrt{d_k}} \right)V
+> $$
 >
 > 我们重点看其中的注意力权重：
 >
-> \[ \alpha_{ij} = \frac{ \exp(q_i k_j^T/\sqrt{d_k}) }{ \sum_{t}\exp(q_i k_t^T/\sqrt{d_k}) } \]
+> $$
+> \alpha_{ij} = \frac{ \exp(q_i k_j^T/\sqrt{d_k}) }{ \sum_{t}\exp(q_i k_t^T/\sqrt{d_k}) }
+> $$
 >
 > 其中：
 >
@@ -416,7 +429,9 @@ scores = F.softmax(scores.float(), dim=-1).type_as(xq)
 >
 > 那么，第 10 个 Token 在计算注意力时，可以直接关注第 2 个 Token：
 >
-> \[ \alpha_{10,2} \]
+> $$
+> \alpha_{10,2}
+> $$
 >
 > 如果两者之间具有较强的语义关联，模型就可以学习到较高的注意力权重
 >
@@ -454,11 +469,13 @@ $$
 >
 > ***各个注意力头的区别**：**Attention 的计算公式是固定的，不同注意力头的区别主要来自各自独立的、可训练的** \(W_Q、W_K、W_V\) **参数矩阵**
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123215726309.png" alt="image-20261123215726309" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123215726309.png" alt="image-20261123215726309" style="zoom:50%;" />
 >
 > 数学表达：
 >
-> \[ \boxed{ head_i= Attention(XW_Q^{(i)},XW_K^{(i)},XW_V^{(i)}) } \]
+> $$
+> \boxed{ head_i= Attention(XW_Q^{(i)},XW_K^{(i)},XW_V^{(i)}) }
+> $$
 >
 > 其中 \(i\) 表示第几个注意力头。
 >
@@ -479,41 +496,41 @@ $$
 >
 > 多个head结果拼接后，**每个token的表示维度得到扩展**
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123220449263.png" alt="image-20261123220449263" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123220449263.png" alt="image-20261123220449263" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123220436140.png" alt="image-20261123220436140" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123220436140.png" alt="image-20261123220436140" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123220540682.png" alt="image-20261123220540682" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123220540682.png" alt="image-20261123220540682" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123220610939.png" alt="image-20261123220610939" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123220610939.png" alt="image-20261123220610939" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123220718293.png" alt="image-20261123220718293" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123220718293.png" alt="image-20261123220718293" style="zoom:50%;" />
 
 > [!NOTE]
 >
 > #### 基础知识补充：隐藏层维度 (≠隐藏层)
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123220953193.png" alt="image-20261123220953193" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123220953193.png" alt="image-20261123220953193" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123221028145.png" alt="image-20261123221028145" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123221028145.png" alt="image-20261123221028145" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123221258218.png" alt="image-20261123221258218" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123221258218.png" alt="image-20261123221258218" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123221322303.png" alt="image-20261123221322303" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123221322303.png" alt="image-20261123221322303" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123221423359.png" alt="image-20261123221423359" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123221423359.png" alt="image-20261123221423359" style="zoom:50%;" />
 
 > [!NOTE]
 >
 > #### 基础知识补充：FFN层 (Feed-Forward Netword)
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123221651083.png" alt="image-20261123221651083" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123221651083.png" alt="image-20261123221651083" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123221717951.png" alt="image-20261123221717951" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123221717951.png" alt="image-20261123221717951" style="zoom:50%;" />
 
 但上述实现时空复杂度均较高，我们可以**通过矩阵运算巧妙地实现并行的多头计算**，其核心逻辑在于**使用三个组合矩阵来代替了n个参数矩阵的组合**，也就是**矩阵内积再拼接其实等同于拼接矩阵再内积**。具体实现可以参考下列代码：
 
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261127233023605.png" alt="image-20261127233023605" style="zoom:50%;" />
+<img src="../images/2-figures/image-20261127233023605.png" alt="image-20261127233023605" style="zoom:50%;" />
 
 ```python
 import torch.nn as nn     #PyTorch 的神经网络模块，包含 Linear、Dropout、LayerNorm 等常用组件
@@ -639,7 +656,7 @@ class MultiHeadAttention(nn.Module):    #nn.Module：PyTorch 中所有神经网�
         return output
 ```
 
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261127233515654.png" alt="image-20261127233515654" style="zoom:50%;" />
+<img src="../images/2-figures/image-20261127233515654.png" alt="image-20261127233515654" style="zoom:50%;" />
 
 > [!NOTE]
 >
@@ -647,21 +664,21 @@ class MultiHeadAttention(nn.Module):    #nn.Module：PyTorch 中所有神经网�
 >
 > #### 1. 模型从哪里获得训练样本
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123214407097.png" alt="image-20261123214407097" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123214407097.png" alt="image-20261123214407097" style="zoom:50%;" />
 >
 > #### 2. Word2Vec：让语义相近的词的词向量相似
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123214544689.png" alt="image-20261123214544689" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123214544689.png" alt="image-20261123214544689" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123214628272.png" alt="image-20261123214628272" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123214628272.png" alt="image-20261123214628272" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123214700979.png" alt="image-20261123214700979" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123214700979.png" alt="image-20261123214700979" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123214759015.png" alt="image-20261123214759015" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123214759015.png" alt="image-20261123214759015" style="zoom:50%;" />
 >
 > #### 3. Transformer中语义关系的学习
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261123215025604.png" alt="image-20261123215025604" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261123215025604.png" alt="image-20261123215025604" style="zoom:50%;" />
 
 ## 2.2 Encoder-Decoder
 
@@ -755,13 +772,15 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > self.w1和self.w2都是MLP的对象所拥有的属性(Attribute)，而不是MLP对象
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130194313319.png" alt="image-20261130194313319" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261130194313319.png" alt="image-20261130194313319" style="zoom:50%;" />
 >
 > `nn.Linear()` 是 PyTorch 提供的线性变换层。
 >
 > 它的基本计算公式：
 >
-> \[ y=xW^T+b \]
+> $$
+> y=xW^T+b
+> $$
 >
 > 其中：
 >
@@ -780,15 +799,21 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > 假设：
 >
-> \[ dim=512,\qquad hidden\_dim=2048 \]
+> $$
+> dim=512,\qquad hidden\_dim=2048
+> $$
 >
 > 那么：
 >
-> \[ x\in\mathbb{R}^{512} \]
+> $$
+> x\in\mathbb{R}^{512}
+> $$
 >
 > 第一层线性变换的结果就是：
 >
-> \[ y\in\mathbb{R}^{2048} \]
+> $$
+> y\in\mathbb{R}^{2048}
+> $$
 >
 > 注意，`self.w1` 并不是单纯的权重矩阵，而是一个 **Linear 层对象**，它内部包含可训练的权重参数：
 >
@@ -814,15 +839,21 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > 原始数据：
 >
-> \[ x=[1,2,3,4,5] \]
+> $$
+> x=[1,2,3,4,5]
+> $$
 >
 > 经过 Dropout 后，可能变成：
 >
-> \[ x'=[1.11,0,3.33,4.44,0] \]
+> $$
+> x'=[1.11,0,3.33,4.44,0]
+> $$
 >
 > 这里保留下来的元素会乘以：
 >
-> \[ \frac{1}{1-p}=\frac{1}{0.9} \]
+> $$
+> \frac{1}{1-p}=\frac{1}{0.9}
+> $$
 >
 > 这样可以保持训练时输出的期望值不变。
 >
@@ -839,35 +870,53 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > 假设：
 >
-> \[ x\in\mathbb{R}^{512} \]
+> $$
+> x\in\mathbb{R}^{512}
+> $$
 >
 > 第一层：
 >
-> \[ h_1=xW_1^T \]
+> $$
+> h_1=xW_1^T
+> $$
 >
 > 其中：
 >
-> \[ W_1\in\mathbb{R}^{2048\times512} \]
+> $$
+> W_1\in\mathbb{R}^{2048\times512}
+> $$
 >
 > ReLU 激活：
 >
-> \[ h_2=\operatorname{ReLU}(h_1) \]
+> $$
+> h_2=\operatorname{ReLU}(h_1)
+> $$
 >
 > 第二层：
 >
-> \[ h_3=h_2W_2^T \]
+> $$
+> h_3=h_2W_2^T
+> $$
 >
 > 其中：
 >
-> \[ W_2\in\mathbb{R}^{512\times2048} \]
+> $$
+> W_2\in\mathbb{R}^{512\times2048}
+> $$
 >
 > 最后：
 >
-> \[ y=\operatorname{Dropout}(h_3) \]
+> $$
+> y=\operatorname{Dropout}(h_3)
+> $$
 >
 > 因此，整个 MLP 可以表示为：
 >
-> \[ \boxed{ y=\operatorname{Dropout} \left( \operatorname{ReLU}(xW_1^T)W_2^T \right) } \]、
+> $$
+> \boxed{ y=\operatorname{Dropout} \left( \operatorname{ReLU}(xW_1^T)W_2^T \right) }
+> $$
+>
+> 、
 
 > [!NOTE]
 >
@@ -875,7 +924,9 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > 假设输入 Transformer 的张量为：
 >
-> \[ X\in\mathbb{R}^{B\times T\times512} \]
+> $$
+> X\in\mathbb{R}^{B\times T\times512}
+> $$
 >
 > 其中：
 >
@@ -899,15 +950,19 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > 例如，一个句子有 10 个 Token：
 >
-> \[ X=[x_1,x_2,\ldots,x_{10}] \]
+> $$
+> X=[x_1,x_2,\ldots,x_{10}]
+> $$
 >
 > 那么每个 Token 都会经过同样的 MLP 计算：
 >
-> \[ y_i=\operatorname{MLP}(x_i) \]
+> $$
+> y_i=\operatorname{MLP}(x_i)
+> $$
 >
 > 所有 Token 共用同一套 \(W_1,W_2\) 参数。
 
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130164912011.png" alt="image-20261130164912011" style="zoom:67%;" />
+<img src="../images/2-figures/image-20261130164912011.png" alt="image-20261130164912011" style="zoom:67%;" />
 
 > [!NOTE]
 >
@@ -931,11 +986,15 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > 假设某一层神经网络有 10 个神经元，输出为：
 >
-> \[ h=[1,2,3,4,5,6,7,8,9,10] \]
+> $$
+> h=[1,2,3,4,5,6,7,8,9,10]
+> $$
 >
 > 现在设置：
 >
-> \[ p=0.3 \]
+> $$
+> p=0.3
+> $$
 >
 > 其中 \(p\) 表示 Dropout Probability，即丢弃概率。
 >
@@ -943,13 +1002,17 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > 某一次可能得到：
 >
-> \[ h'=[1,0,3,4,0,6,0,8,9,10] \]
+> $$
+> h'=[1,0,3,4,0,6,0,8,9,10]
+> $$
 >
 > 其中第 2、5、7 个神经元被丢弃。
 >
 > 下一次前向传播，随机丢弃的位置可能完全不同：
 >
-> \[ h''=[0,2,3,0,5,6,7,0,9,10] \]
+> $$
+> h''=[0,2,3,0,5,6,7,0,9,10]
+> $$
 >
 > 可以看到：
 >
@@ -957,7 +1020,7 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 > - 第二次前向传播，另外一些神经元失效。
 > - 每次训练，网络面对的有效神经元组合都可能不同。
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130193250328.png" alt="image-20261130193250328" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261130193250328.png" alt="image-20261130193250328" style="zoom:50%;" />
 >
 > #### 为什么随机丢弃机制的引入能够缓解过拟合？
 >
@@ -979,7 +1042,7 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > 因此，每次前向传播实际上都对应一个不同的**子网络**（Subnetwork）。
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130193810469.png" alt="image-20261130193810469" style="zoom:50%;" />
+> <img src="../images/2-figures/image-20261130193810469.png" alt="image-20261130193810469" style="zoom:50%;" />
 >
 > 从这个角度看，Dropout类似一种**集成学习**方法。
 >
@@ -991,11 +1054,15 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > 假设输入某一层的激活值为：
 >
-> \[ h=[2,4,6,8,10] \]
+> $$
+> h=[2,4,6,8,10]
+> $$
 >
 > 设置：
 >
-> \[ p=0.2 \]
+> $$
+> p=0.2
+> $$
 >
 > 也就是每个元素有 20% 的概率被丢弃。
 >
@@ -1003,7 +1070,9 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > Dropout 会生成一个随机掩码：
 >
-> \[ m=[1,0,1,1,1] \]
+> $$
+> m=[1,0,1,1,1]
+> $$
 >
 > 其中：
 >
@@ -1012,25 +1081,35 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > 掩码中的每个元素可以看作一个独立的伯努利随机变量：
 >
-> \[ m_i\sim Bernoulli(1-p) \]
+> $$
+> m_i\sim Bernoulli(1-p)
+> $$
 >
 > 因此：
 >
-> \[ P(m_i=1)=1-p \]
+> $$
+> P(m_i=1)=1-p
+> $$
 >
-> \[ P(m_i=0)=p \]
+> $$
+> P(m_i=0)=p
+> $$
 >
 > ##### **2. 对输入进行逐元素相乘**
 >
 > 最直接的 Dropout 可以写成：
 >
-> \[ h'=h\odot m \]
+> $$
+> h'=h\odot m
+> $$
 >
 > 其中 \(\odot\) 表示逐元素乘法。
 >
 > 于是：
 >
-> \[ h'=[2,0,6,8,10] \]
+> $$
+> h'=[2,0,6,8,10]
+> $$
 >
 > 但是，PyTorch 实际使用了一种叫做 Inverted Dropout 的实现方式。
 >
@@ -1038,15 +1117,21 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 >
 > 具体来说：
 >
-> \[ \boxed{ h'=\frac{h\odot m}{1-p} } \]
+> $$
+> \boxed{ h'=\frac{h\odot m}{1-p} }
+> $$
 >
 > 代入：
 >
-> \[ h'=\frac{[2,0,6,8,10]}{0.8} \]
+> $$
+> h'=\frac{[2,0,6,8,10]}{0.8}
+> $$
 >
 > 得到：
 >
-> \[ \boxed{ h'=[2.5,0,7.5,10,12.5] } \]
+> $$
+> \boxed{ h'=[2.5,0,7.5,10,12.5] }
+> $$
 >
 > 这样的缩放能够**保证期望保持不变**。
 >
@@ -1061,6 +1146,7 @@ class MLP(nn.Module):   #nn.Module是PyTorch提供的一个基础类（Base Clas
 因此，在深度神经网络中，往往需要进行归一化操作，**将每一层的输入都归一化成标准正态分布**。
 
 **批归一化(Batch Norm)**是指**在一个 mini-batch 上进行归一化，相当于对一个 batch 对样本拆分出来一部分**，首先计算样本在各个维度上的**均值**：
+
 $$
 \mu_j = \frac{1}{m}\sum^{m}_{i=1}Z_j^{i}
 $$
@@ -1129,7 +1215,7 @@ class LayerNorm(nn.Module):
         # 注意这里也在最后一个维度发生了广播
         return self.a_2 * (x - mean) / (std + self.eps) + self.b_2
 ```
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130114512074.png" alt="image-20261130114512074" style="zoom:50%;" />
+<img src="../images/2-figures/image-20261130114512074.png" alt="image-20261130114512074" style="zoom:50%;" />
 
 **关于广播(Broadcasting):**
 
@@ -1137,15 +1223,21 @@ class LayerNorm(nn.Module):
 
 前面我们计算得到：
 
-\[ x\in\mathbb{R}^{32\times128\times512} \]
+$$
+x\in\mathbb{R}^{32\times128\times512}
+$$
 
 但是：
 
-\[ mean\in\mathbb{R}^{32\times128\times1} \]
+$$
+mean\in\mathbb{R}^{32\times128\times1}
+$$
 
 而：
 
-\[ a_2,b_2\in\mathbb{R}^{512} \]
+$$
+a_2,b_2\in\mathbb{R}^{512}
+$$
 
 为什么下面的运算可以直接进行？
 
@@ -1155,9 +1247,9 @@ self.a_2 * (x - mean) / (std + self.eps) + self.b_2
 
 因为 PyTorch 支持广播机制（Broadcasting）。
 
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130114838110.png" alt="image-20261130114838110" style="zoom:50%;" />
+<img src="../images/2-figures/image-20261130114838110.png" alt="image-20261130114838110" style="zoom:50%;" />
 
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130114915046.png" alt="image-20261130114915046" style="zoom:50%;" />
+<img src="../images/2-figures/image-20261130114915046.png" alt="image-20261130114915046" style="zoom:50%;" />
 
 注意，在我们上文实现的 Layer Norm 层中，有**两个线性矩阵进行映射**。
 
@@ -1169,7 +1261,9 @@ self.a_2 * (x - mean) / (std + self.eps) + self.b_2
 >
 > 假设我们构建一个很深的神经网络：
 >
-> \[ x_0\rightarrow F_1\rightarrow F_2 \rightarrow F_3\rightarrow\cdots\rightarrow F_N \]
+> $$
+> x_0\rightarrow F_1\rightarrow F_2 \rightarrow F_3\rightarrow\cdots\rightarrow F_N
+> $$
 >
 > 普通网络中，每一层都必须在上一层输出的基础上继续学习。
 >
@@ -1177,21 +1271,29 @@ self.a_2 * (x - mean) / (std + self.eps) + self.b_2
 >
 > 既然直接学习完整的映射 \(H(x)\) 比较困难，那么我们可以**让网络学习一个残差**：
 >
-> \[ F(x)=H(x)-x \]
+> $$
+> F(x)=H(x)-x
+> $$
 >
 > 因此：
 >
-> \[ \boxed{H(x)=x+F(x)} \]
+> $$
+> \boxed{H(x)=x+F(x)}
+> $$
 >
 > 这里有一个很有意思的性质。
 >
 > 假设某个网络层不需要对输入进行任何改变，那么：
 >
-> \[ F(x)=0 \]
+> $$
+> F(x)=0
+> $$
 >
 > 此时：
 >
-> \[ H(x)=x \]
+> $$
+> H(x)=x
+> $$
 >
 > 网络可以直接保留输入信息，不必强迫每一层都重新学习一个复杂的映射。
 >
@@ -1201,17 +1303,23 @@ self.a_2 * (x - mean) / (std + self.eps) + self.b_2
 >
 > 我们考虑：
 >
-> \[ y=x+F(x) \]
+> $$
+> y=x+F(x)
+> $$
 >
 > 对 \(x\) 求导：
 >
-> \[ \frac{\partial y}{\partial x} = 1+\frac{\partial F(x)}{\partial x} \]
+> $$
+> \frac{\partial y}{\partial x} = 1+\frac{\partial F(x)}{\partial x}
+> $$
 >
 > 对于向量和矩阵，严格来说这里的 1 对应单位矩阵 \(I\)。
 >
 > 因此：
 >
-> \[ \boxed{ \frac{\partial y}{\partial x} = I+J_F } \]
+> $$
+> \boxed{ \frac{\partial y}{\partial x} = I+J_F }
+> $$
 >
 > 其中 \(J_F\) 是函数 \(F\) 的 Jacobian 矩阵。
 >
@@ -1227,7 +1335,9 @@ self.a_2 * (x - mean) / (std + self.eps) + self.b_2
 >
 > 残差连接引入后的结构：
 >
-> \[ \boxed{y=x+F(x)} \]
+> $$
+> \boxed{y=x+F(x)}
+> $$
 >
 > 也就是说，网络层的输出由两部分组成：
 >
@@ -1286,7 +1396,9 @@ out = h + self.feed_forward.forward(self.fnn_norm(h))
 >
 > 记为：
 >
-> \[ \widetilde{x}=LayerNorm(x) \]
+> $$
+> \widetilde{x}=LayerNorm(x)
+> $$
 >
 > 这里 LayerNorm 不会改变张量形状。
 >
@@ -1298,7 +1410,9 @@ out = h + self.feed_forward.forward(self.fnn_norm(h))
 >
 > 将归一化后的输入**送入多头自注意力层**。
 >
-> \[ A=MHA(\widetilde{x}) \]
+> $$
+> A=MHA(\widetilde{x})
+> $$
 >
 > 它的作用是**让不同 Token 之间进行信息交互**。
 >
@@ -1310,7 +1424,9 @@ out = h + self.feed_forward.forward(self.fnn_norm(h))
 >
 > 最终：
 >
-> \[ \boxed{ h=x+MHA(LayerNorm(x)) } \]
+> $$
+> \boxed{ h=x+MHA(LayerNorm(x)) }
+> $$
 >
 > 注意，这里加的是原始输入 \(x\)，不是归一化后的 \(\widetilde{x}\)。
 >
@@ -1326,23 +1442,31 @@ out = h + self.feed_forward.forward(self.fnn_norm(h))
 >
 > **第一步：LayerNorm**
 >
-> \[ \widetilde{h}=LayerNorm(h) \]
+> $$
+> \widetilde{h}=LayerNorm(h)
+> $$
 >
 > **第二步：前馈神经网络**
 >
-> \[ F=FNN(\widetilde{h}) \]
+> $$
+> F=FNN(\widetilde{h})
+> $$
 >
 > 这里就是我们刚刚学习的 2.2.2 节中的 MLP。
 >
 > **第三步：残差相加**
 >
-> \[ \boxed{ out=h+FNN(LayerNorm(h)) } \]
+> $$
+> \boxed{ out=h+FNN(LayerNorm(h)) }
+> $$
 >
 > 最终得到 Encoder Layer 的输出。
 >
 > #### 用数学表达整个过程：
 >
-> \[ \begin{aligned} h &=x+MHA(LN(x))\\ out&=h+FNN(LN(h)) \end{aligned} \]
+> $$
+> \begin{aligned} h &=x+MHA(LN(x))\\ out&=h+FNN(LN(h)) \end{aligned}
+> $$
 >
 > 你可以发现，**Encoder Layer** 中实际上存在两次残差连接：
 >
@@ -1373,21 +1497,29 @@ out = h + self.feed_forward.forward(self.fnn_norm(h))
 >
 > 经过 **Tokenizer** 和 **Embedding** 等处理后，会形成一个矩阵：
 >
-> \[ X_0\in\mathbb{R}^{4\times d} \]
+> $$
+> X_0\in\mathbb{R}^{4\times d}
+> $$
 >
 > 这里暂时忽略 Batch 维度。
 >
 > 经过 Encoder：
 >
-> \[ X_0\rightarrow X_1\rightarrow\cdots\rightarrow X_N \]
+> $$
+> X_0\rightarrow X_1\rightarrow\cdots\rightarrow X_N
+> $$
 >
 > 最终：
 >
-> \[ Z=Encoder(X_0) \]
+> $$
+> Z=Encoder(X_0)
+> $$
 >
 > 其中：
 >
-> \[ Z\in\mathbb{R}^{4\times d} \]
+> $$
+> Z\in\mathbb{R}^{4\times d}
+> $$
 >
 > 注意，Encoder 的输出仍然是一个向量序列，并没有直接生成翻译结果。
 >
@@ -1399,7 +1531,7 @@ out = h + self.feed_forward.forward(self.fnn_norm(h))
 
 $N × \text{Encoder Layer} →\text{Encoder}$
 
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130210218429.png" alt="image-20261130210218429" style="zoom:50%;" />
+<img src="../images/2-figures/image-20261130210218429.png" alt="image-20261130210218429" style="zoom:50%;" />
 
 
 在实现上述组件之后，我们可以搭建起 Transformer 的 Encoder。**Encoder 由 N 个 Encoder Layer 组成**，**每一个 Encoder Layer 包括一个注意力层和一个前馈神经网络**。因此，我们可以首先实现一个 Encoder Layer：
@@ -1486,7 +1618,7 @@ class Encoder(nn.Module):
 >
 > 另外，这六个 EncoderLayer 是分别创建的，因此它们的参数是独立的，并不共享权重
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261130220108072.png" alt="image-20261130220108072" style="zoom:67%;" />通过 Encoder 的输出，就是输入进行编码之后的结果。
+> <img src="../images/2-figures/image-20261130220108072.png" alt="image-20261130220108072" style="zoom:67%;" />通过 Encoder 的输出，就是输入进行编码之后的结果。
 
 > [!NOTE]
 >
@@ -1496,19 +1628,27 @@ class Encoder(nn.Module):
 >
 > 假设：
 >
-> \[ X_0\rightarrow EncoderLayer_1 \]
+> $$
+> X_0\rightarrow EncoderLayer_1
+> $$
 >
 > 得到：
 >
-> \[ X_1=EncoderLayer_1(X_0) \]
+> $$
+> X_1=EncoderLayer_1(X_0)
+> $$
 >
 > 继续：
 >
-> \[ X_2=EncoderLayer_2(X_1) \]
+> $$
+> X_2=EncoderLayer_2(X_1)
+> $$
 >
 > 以此类推：
 >
-> \[ X_N=EncoderLayer_N(X_{N-1}) \]
+> $$
+> X_N=EncoderLayer_N(X_{N-1})
+> $$
 >
 > 最后：
 >
@@ -1518,7 +1658,9 @@ class Encoder(nn.Module):
 >
 > 得到：
 >
-> \[ \boxed{ EncoderOutput=LayerNorm(X_N) } \]
+> $$
+> \boxed{ EncoderOutput=LayerNorm(X_N) }
+> $$
 
 ### 2.2.6 Decoder
 
@@ -1528,19 +1670,27 @@ class Encoder(nn.Module):
 >
 > 我们引入一个上三角掩码：
 >
-> \[ M= \begin{bmatrix} 0&-\infty&-\infty&-\infty\\ 0&0&-\infty&-\infty\\ 0&0&0&-\infty\\ 0&0&0&0 \end{bmatrix} \]
+> $$
+> M= \begin{bmatrix} 0&-\infty&-\infty&-\infty\\ 0&0&-\infty&-\infty\\ 0&0&0&-\infty\\ 0&0&0&0 \end{bmatrix}
+> $$
 >
 > 将其加到注意力分数矩阵：
 >
-> \[ S'=S+M \]
+> $$
+> S'=S+M
+> $$
 >
 > 然后进行 Softmax：
 >
-> \[ Attention(Q,K,V) = Softmax\left( \frac{QK^T}{\sqrt{d_k}}+M \right)V \]
+> $$
+> Attention(Q,K,V) = Softmax\left( \frac{QK^T}{\sqrt{d_k}}+M \right)V
+> $$
 >
 > 由于：
 >
-> \[ e^{-\infty}=0 \]
+> $$
+> e^{-\infty}=0
+> $$
 >
 > 被 Mask 的位置经过 Softmax 后，注意力权重就变成了 0
 
@@ -1560,11 +1710,15 @@ class Encoder(nn.Module):
 >
 > 经过多层 EncoderLayer，得到编码结果：
 >
-> \[ Z=Encoder(X) \]
+> $$
+> Z=Encoder(X)
+> $$
 >
 > 假设：
 >
-> \[ Z\in\mathbb{R}^{T_s\times d} \]
+> $$
+> Z\in\mathbb{R}^{T_s\times d}
+> $$
 >
 > 这里 \(T_s\) 是源序列长度。
 >
@@ -1580,17 +1734,25 @@ class Encoder(nn.Module):
 >
 > 在普通 Self-Attention 中：
 >
-> \[ Q=XW_Q,\quad K=XW_K,\quad V=XW_V \]
+> $$
+> Q=XW_Q,\quad K=XW_K,\quad V=XW_V
+> $$
 >
 > Q、K、V 都来自同一个输入序列。
 >
 > 而在 Cross-Attention 中：
 >
-> \[ \boxed{ Q=X_DW_Q } \]
+> $$
+> \boxed{ Q=X_DW_Q }
+> $$
 >
-> \[ \boxed{ K=ZW_K } \]
+> $$
+> \boxed{ K=ZW_K }
+> $$
 >
-> \[ \boxed{ V=ZW_V } \]
+> $$
+> \boxed{ V=ZW_V }
+> $$
 >
 > 其中：
 >
@@ -1623,9 +1785,13 @@ class Encoder(nn.Module):
 >
 > 那么：
 >
-> \[ Z\in\mathbb{R}^{B\times8\times512} \]
+> $$
+> Z\in\mathbb{R}^{B\times8\times512}
+> $$
 >
-> \[ X_D\in\mathbb{R}^{B\times5\times512} \]
+> $$
+> X_D\in\mathbb{R}^{B\times5\times512}
+> $$
 >
 > 经过线性变换、拆分多头后：
 >
@@ -1637,15 +1803,21 @@ class Encoder(nn.Module):
 >
 > 注意力分数：
 >
-> \[ QK^T \]
+> $$
+> QK^T
+> $$
 >
 > 对应的矩阵维度：
 >
-> \[ (B,8,5,64) \times (B,8,64,8) \]
+> $$
+> (B,8,5,64) \times (B,8,64,8)
+> $$
 >
 > 得到：
 >
-> \[ \boxed{(B,8,5,8)} \]
+> $$
+> \boxed{(B,8,5,8)}
+> $$
 >
 > 这里出现了一个很有意思的现象：
 >
@@ -1660,15 +1832,21 @@ class Encoder(nn.Module):
 >
 > 最终与 V 相乘：
 >
-> \[ (B,8,5,8)\times(B,8,8,64) \]
+> $$
+> (B,8,5,8)\times(B,8,8,64)
+> $$
 >
 > 得到：
 >
-> \[ (B,8,5,64) \]
+> $$
+> (B,8,5,64)
+> $$
 >
 > 合并多头后：
 >
-> \[ \boxed{Output\in\mathbb{R}^{B\times5\times512}} \]
+> $$
+> \boxed{Output\in\mathbb{R}^{B\times5\times512}}
+> $$
 >
 > 你会发现，Cross-Attention 的输出长度仍然是 Decoder 的长度。
 >
@@ -1774,13 +1952,19 @@ class Decoder(nn.Module):
 >
 > 但 Cross-Attention 中：
 >
-> \[ Q\in\mathbb{R}^{B\times T_t\times d} \]
+> $$
+> Q\in\mathbb{R}^{B\times T_t\times d}
+> $$
 >
-> \[ K,V\in\mathbb{R}^{B\times T_s\times d} \]
+> $$
+> K,V\in\mathbb{R}^{B\times T_s\times d}
+> $$
 >
 > 一般情况下：
 >
-> \[ T_t\neq T_s \]
+> $$
+> T_t\neq T_s
+> $$
 >
 > 因此，原代码在源序列长度与目标序列长度不相等时，可能直接出现 `view` 维度错误。
 >

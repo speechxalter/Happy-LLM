@@ -191,7 +191,7 @@ NLP 的早期探索始于二战后，当时人们认识到将一种语言自动�
 
 ## 1.4 文本表示的发展历程
 
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117232922811.png" alt="image-20261117232922811" style="zoom:67%;" />
+<img src="../images/1-figures/image-20261117232922811.png" alt="image-20261117232922811" style="zoom:67%;" />
 
 文本表示的目的是**将人类语言的自然形式转化为计算机可以处理的形式**，也就是将**文本数据数字化**，使计算机能够对文本进行有效的分析和处理。文本表示是 NLP 领域中的一项基础性和必要性工作，它直接影响甚至决定着 NLP 系统的质量和性能。
 
@@ -235,11 +235,11 @@ vector = [0, 0, ..., 1, 0, ..., 1, 0, ..., 1, 0, ..., 1, 0, ..., 1, 0, ...]
 
 **N-gram：考虑N-1个词的出现概率来估计第N个词出现的概率。**
 
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261115232604527.png" alt="image-20261115232604527" style="zoom:67%;" />
+<img src="../images/1-figures/image-20261115232604527.png" alt="image-20261115232604527" style="zoom:67%;" />
 
 （不是前面所有的，而是最近的N-1个，截断了，每次考虑连续N个词）
 
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261115231248583.png" alt="image-20261115231248583" style="zoom:67%;" />
+<img src="../images/1-figures/image-20261115231248583.png" alt="image-20261115231248583" style="zoom:67%;" />
 
 **N-gram 模型**是 NLP 领域中一种**基于统计的语言模型**，广泛应用于语音识别、手写识别、拼写纠错、机器翻译和搜索引擎等众多任务。N-gram模型的核心思想是基于**马尔可夫假设**，即**一个词的出现概率仅依赖于它前面的N-1个词（下一轮则是全部N个词），每次连续考虑N个词**。这里的N代表连续出现单词的数量，可以是任意正整数。例如，当N=1时，模型称为unigram，仅考虑单个词的概率；当N=2时，称为bigram，考虑前一个词来估计当前词的概率；当N=3时，称为trigram，考虑前两个词来估计第三个词的概率，以此类推N-gram。
 
@@ -247,7 +247,7 @@ vector = [0, 0, ..., 1, 0, ..., 1, 0, ..., 1, 0, ..., 1, 0, ..., 1, 0, ...]
 >
 > 马尔科夫性：
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261115230645920.png" alt="image-20261115230645920" style="zoom: 67%;" />
+> <img src="../images/1-figures/image-20261115230645920.png" alt="image-20261115230645920" style="zoom: 67%;" />
 
 
 
@@ -274,15 +274,15 @@ N-gram的优点是实现简单、容易理解，在许多任务中效果不错�
 >
 > 例子：手机输入法的Next-word Prediction
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261115233109169.png" alt="image-20261115233109169" style="zoom:55%;" />
+> <img src="../images/1-figures/image-20261115233109169.png" alt="image-20261115233109169" style="zoom:55%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261115233131571.png" alt="image-20261115233131571" style="zoom: 55%;" />
+> <img src="../images/1-figures/image-20261115233131571.png" alt="image-20261115233131571" style="zoom: 55%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261115233206672.png" alt="image-20261115233206672" style="zoom:55%;" />
+> <img src="../images/1-figures/image-20261115233206672.png" alt="image-20261115233206672" style="zoom:55%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261115233220589.png" alt="image-20261115233220589" style="zoom:55%;" />
+> <img src="../images/1-figures/image-20261115233220589.png" alt="image-20261115233220589" style="zoom:55%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261115233240353.png" alt="image-20261115233240353" style="zoom:55%;" />
+> <img src="../images/1-figures/image-20261115233240353.png" alt="image-20261115233240353" style="zoom:55%;" />
 
 ### 1.4.3 Word2Vec
 
@@ -292,7 +292,7 @@ Word2Vec模型主要有两种架构：**连续词袋模型CBOW**(Continuous Bag
 
 > [!NOTE]
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261116112219554.png" alt="image-20261116112219554" style="zoom: 67%;" />
+> <img src="../images/1-figures/image-20261116112219554.png" alt="image-20261116112219554" style="zoom: 67%;" />
 
 相比于传统的高维稀疏表示（如One-Hot编码），Word2Vec生成的是**低维（通常几百维）的密集向量**，有助于减少**计算复杂度和存储需求**。Word2Vec模型能够捕捉到词与词之间的语义关系，比如”国王“和“王后”在向量空间中的位置会比较接近，因为**在大量文本中，它们通常会出现在相似的上下文中**。Word2Vec模型也可以很好的**泛化**到未见过的词，因为它是**基于上下文信息学习**的，而不是基于词典。但由于CBOW/Skip-Gram模型是**基于局部上下文**的，**无法捕捉到长距离的依赖关系**，缺乏整体的词与词之间的关系，因此在一些复杂的语义任务上表现不佳。
 
@@ -307,7 +307,7 @@ Word2Vec模型主要有两种架构：**连续词袋模型CBOW**(Continuous Bag
 >
 > 设置**窗口大小**：以某个词为中心，分别向左、向右最多选取n个词作为上下文
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261116105128001.png" alt="image-20261116105128001" style="zoom:67%;" />
+> <img src="../images/1-figures/image-20261116105128001.png" alt="image-20261116105128001" style="zoom:67%;" />
 >
 > 当窗口大小为2，目标词(Target Word)为brown时，我们的上下文(Context Words)包含The, quick, jumps, over
 >
@@ -319,15 +319,15 @@ Word2Vec模型主要有两种架构：**连续词袋模型CBOW**(Continuous Bag
 >
 > 输入：{The, quick, fox, jumps}；输出：{brown}
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261116105640485.png" alt="image-20261116105640485" style="zoom:50%;" />
+> <img src="../images/1-figures/image-20261116105640485.png" alt="image-20261116105640485" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261116105833799.png" alt="image-20261116105833799" style="zoom: 50%;" />
+> <img src="../images/1-figures/image-20261116105833799.png" alt="image-20261116105833799" style="zoom: 50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261116112438970.png" alt="image-20261116112438970" style="zoom:50%;" />
+> <img src="../images/1-figures/image-20261116112438970.png" alt="image-20261116112438970" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261116112633727.png" alt="image-20261116112633727" style="zoom:50%;" />
+> <img src="../images/1-figures/image-20261116112633727.png" alt="image-20261116112633727" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\Downloads\CBOW.jpg" alt="CBOW" style="zoom: 33%;" />
+> <img src="../images/1-figures/CBOW.jpg" alt="CBOW" style="zoom: 33%;" />
 >
 > #### Skip-Gram：根据目标词预测上下文
 >
@@ -335,11 +335,11 @@ Word2Vec模型主要有两种架构：**连续词袋模型CBOW**(Continuous Bag
 >
 > 输入：brown；输出：{The, quick, fox, jumps}
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261116110938580.png" alt="image-20261116110938580" style="zoom: 50%;" />
+> <img src="../images/1-figures/image-20261116110938580.png" alt="image-20261116110938580" style="zoom: 50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261116111335924.png" alt="image-20261116111335924" style="zoom:50%;" />
+> <img src="../images/1-figures/image-20261116111335924.png" alt="image-20261116111335924" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261116111827636.png" alt="image-20261116111827636" style="zoom:50%;" />
+> <img src="../images/1-figures/image-20261116111827636.png" alt="image-20261116111827636" style="zoom:50%;" />
 >
 > **语义**相近→**余弦相似度**较高
 >
@@ -353,45 +353,45 @@ Word2Vec模型主要有两种架构：**连续词袋模型CBOW**(Continuous Bag
 >
 > ELMo解决了Word2Vec无法实现一词多义的问题。一个词在不同上下文中含义可能不同，但 Word2Vec 无法为它们生成不同的词向量
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117223900141.png" alt="image-20261117223900141" style="zoom:67%;" />
+> <img src="../images/1-figures/image-20261117223900141.png" alt="image-20261117223900141" style="zoom:67%;" />
 
 > [!NOTE]
 >
 > #### ELMO的结构(Character CNN + BiLSTM + 词向量表示层)
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117224342432.png" alt="image-20261117224342432" style="zoom:67%;" />
+> <img src="../images/1-figures/image-20261117224342432.png" alt="image-20261117224342432" style="zoom:67%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117225124413.png" alt="image-20261117225124413" style="zoom: 67%;" />
+> <img src="../images/1-figures/image-20261117225124413.png" alt="image-20261117225124413" style="zoom: 67%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117225307285.png" alt="image-20261117225307285" style="zoom:67%;" />
+> <img src="../images/1-figures/image-20261117225307285.png" alt="image-20261117225307285" style="zoom:67%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117225338793.png" alt="image-20261117225338793" style="zoom:67%;" />
+> <img src="../images/1-figures/image-20261117225338793.png" alt="image-20261117225338793" style="zoom:67%;" />
 >
 > BiLSTM的作用可以理解成，对于一个词，将其之前的上下文对应的隐藏状态，和其之后的上下文的隐藏状态拼接起来，这样就同时包含两侧的上下文信息
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117225523236.png" alt="image-20261117225523236" style="zoom:67%;" />
+> <img src="../images/1-figures/image-20261117225523236.png" alt="image-20261117225523236" style="zoom:67%;" />
 >
 > ELMo会对不同层的表示进行加权组合，**允许下游任务学习如何组合不同层的表示**
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117230216317.png" alt="image-20261117230216317" style="zoom:67%;" />
+> <img src="../images/1-figures/image-20261117230216317.png" alt="image-20261117230216317" style="zoom:67%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117230247631.png" alt="image-20261117230247631" style="zoom:50%;" />
+> <img src="../images/1-figures/image-20261117230247631.png" alt="image-20261117230247631" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117231152513.png" alt="image-20261117231152513" style="zoom:67%;" />
+> <img src="../images/1-figures/image-20261117231152513.png" alt="image-20261117231152513" style="zoom:67%;" />
 >
 > ##### 补充：为什么用极大似然函数作为目标函数？
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117231432930.png" alt="image-20261117231432930" style="zoom: 50%;" />
+> <img src="../images/1-figures/image-20261117231432930.png" alt="image-20261117231432930" style="zoom: 50%;" />
 >
 > ##### 为什么会取对数？
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117231530426.png" alt="image-20261117231530426" style="zoom: 50%;" />
+> <img src="../images/1-figures/image-20261117231530426.png" alt="image-20261117231530426" style="zoom: 50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117231551517.png" alt="image-20261117231551517" style="zoom:50%;" />
+> <img src="../images/1-figures/image-20261117231551517.png" alt="image-20261117231551517" style="zoom:50%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117232203266.png" alt="image-20261117232203266" style="zoom: 67%;" />
+> <img src="../images/1-figures/image-20261117232203266.png" alt="image-20261117232203266" style="zoom: 67%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117232230847.png" alt="image-20261117232230847" style="zoom:67%;" />
+> <img src="../images/1-figures/image-20261117232230847.png" alt="image-20261117232230847" style="zoom:67%;" />
 
 >  首先在大型语料库上训练语言模型，得到**词向量模型**，然后在特定任务上对模型进行**微调**，得到**更适合该任务的词向量**，ELMo首次将**预训练思想**引入到词向量的生成中，使用**双向LSTM结构**（说明还是没用Tranformer），能够捕捉到词汇的上下文信息，生成更加丰富和准确的词向量表示。
 
@@ -403,21 +403,21 @@ Word2Vec模型主要有两种架构：**连续词袋模型CBOW**(Continuous Bag
 >
 > **经典 ELMo 的主要使用方式是特征提取，通常冻结预训练语言模型的参数，学习的是下游任务的层组合权重及缩放系数，以及下游模型自身的参数。**
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117232644823.png" alt="image-20261117232644823" style="zoom:67%;" />
+> <img src="../images/1-figures/image-20261117232644823.png" alt="image-20261117232644823" style="zoom:67%;" />
 >
-> <img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117232844112.png" alt="image-20261117232844112" style="zoom: 67%;" />
+> <img src="../images/1-figures/image-20261117232844112.png" alt="image-20261117232844112" style="zoom: 67%;" />
 
 
 
 ELMo采用典型的两阶段过程: 第1个阶段是**利用语言模型进行预训练**; 第2个阶段是在做**特定任务**时, 从预训练网络中**提取对应单词的词向量作为新特征补充到下游任务中**。
 
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117233157165.png" alt="image-20261117233157165" style="zoom: 67%;" />
+<img src="../images/1-figures/image-20261117233157165.png" alt="image-20261117233157165" style="zoom: 67%;" />
 
 ELMo模型的主要优势在于其能够捕捉到**词汇的多义性**和**上下文信息**，生成的词向量更加**丰富和准确**，适用于多种 NLP 任务。然而，ELMo模型也存在一些问题，如模型复杂度高、训练时间长、计算资源消耗大等。
 
 #### 总结
 
-<img src="C:\Users\胡天悦\AppData\Roaming\Typora\typora-user-images\image-20261117233241283.png" alt="image-20261117233241283" style="zoom:67%;" />
+<img src="../images/1-figures/image-20261117233241283.png" alt="image-20261117233241283" style="zoom:67%;" />
 
 ## 参考文献
 
